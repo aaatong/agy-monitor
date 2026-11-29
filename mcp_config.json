@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "daily": {
+      "command": "python3",
+      "args": [
+        "${PLUGIN_ROOT}/mcp/daily_usage_server.py",
+        "--data-dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

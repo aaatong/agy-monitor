@@ -1,0 +1,2008 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGY 每日用量</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: var(--color-background-primary, #f7f7f8);
+      --card: var(--color-background-secondary, #ffffff);
+      --fill: var(--color-background-tertiary, #eff0f1);
+      --fg: var(--color-text-primary, #1d1f21);
+      --fg-2: var(--color-text-secondary, #4b5563);
+      --muted: var(--color-text-tertiary, #6b7280);
+      --border: var(--color-border-primary, rgba(0, 0, 0, 0.1));
+      --line: rgba(0, 0, 0, 0.07);
+      --primary: var(--color-text-info, #007acc);
+      --success: var(--color-text-success, #1d8f6a);
+      --warning: var(--color-text-warning, #c88a1e);
+      --danger: var(--color-text-danger, #cb3d3d);
+      --tok-input: #007acc;
+      --tok-cw: #c88a1e;
+      --tok-cr: #1d8f6a;
+      --tok-out: #7c5ce6;
+      --model-1: #007acc;
+      --model-2: #1d8f6a;
+      --model-3: #7c5ce6;
+      --model-4: #c88a1e;
+      --model-5: #d95d7a;
+      --model-6: #64748b;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --font: var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: var(--color-background-primary, #14161a);
+      --card: var(--color-background-secondary, #1c1f25);
+      --fill: var(--color-background-tertiary, #252932);
+      --fg: var(--color-text-primary, #eceff4);
+      --fg-2: var(--color-text-secondary, #b8c0cc);
+      --muted: var(--color-text-tertiary, #848d9a);
+      --border: var(--color-border-primary, rgba(255, 255, 255, 0.11));
+      --line: rgba(255, 255, 255, 0.08);
+      --primary: var(--color-text-info, #4da3e8);
+      --success: var(--color-text-success, #3fb98f);
+      --warning: var(--color-text-warning, #e0a938);
+      --danger: var(--color-text-danger, #e06c75);
+      --tok-input: #4da3e8;
+      --tok-cw: #e0a938;
+      --tok-cr: #3fb98f;
+      --tok-out: #a78bfa;
+      --model-1: #4da3e8;
+      --model-2: #3fb98f;
+      --model-3: #a78bfa;
+      --model-4: #e0a938;
+      --model-5: #f472b6;
+      --model-6: #94a3b8;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--mono); }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 2px;
+      gap: 2px;
+      border-radius: 8px;
+      background: var(--fill);
+      border: 1px solid var(--line);
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .segmented button:hover { color: var(--fg); }
+
+    .segmented button.active {
+      background: var(--card);
+      color: var(--fg);
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg-2);
+      font-size: 12px;
+      font-weight: 500;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn:hover {
+      background: var(--fill);
+      color: var(--fg);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .error-banner {
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+      background: color-mix(in srgb, var(--danger) 10%, var(--card));
+      color: var(--danger);
+      font-size: 12px;
+      display: none;
+    }
+
+    .error-banner.show { display: block; }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 15px 16px;
+      min-width: 0;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--fill);
+      color: var(--fg-2);
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--fg-2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .kpi-muted {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .delta-up { color: var(--warning); }
+    .delta-down { color: var(--success); }
+
+    .comp-bar {
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--fill);
+      display: flex;
+      margin: 8px 0 6px;
+    }
+
+    .comp-seg { height: 100%; }
+
+    .comp-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Chart Card */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--fg-2);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chart-scroll {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .chart-svg {
+      display: block;
+      height: 250px;
+    }
+
+    .bar-col { cursor: pointer; }
+    .bar-col:hover .bar-hit { fill: color-mix(in srgb, var(--fg) 5%, transparent); }
+    .bar-col.selected .bar-hit {
+      fill: color-mix(in srgb, var(--primary) 10%, transparent);
+      stroke: color-mix(in srgb, var(--primary) 55%, transparent);
+      stroke-width: 1;
+    }
+
+    /* Floating Tooltip */
+    .tooltip {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      display: none;
+      min-width: 210px;
+      max-width: 280px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      font-size: 12px;
+    }
+
+    .tooltip.show { display: block; }
+    .tooltip-date { font-weight: 600; margin-bottom: 6px; }
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 2px 0;
+      color: var(--fg-2);
+    }
+    .tooltip-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 6px 0;
+    }
+
+    /* Drill-down Section */
+    .drill-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .drill-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--fill);
+      color: var(--fg-2);
+      border: 1px solid var(--line);
+    }
+
+    .pill-primary {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    .drill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .subcard {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: color-mix(in srgb, var(--fill) 35%, var(--card));
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .subcard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .subcard-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .item-row {
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .item-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      min-width: 0;
+    }
+
+    .item-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .item-name {
+      font-weight: 500;
+      font-size: 12.5px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-short-id {
+      flex: none;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .item-metrics {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .progress-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--fill);
+      overflow: hidden;
+      margin: 4px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    .item-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 8px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .empty-state {
+      padding: 24px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-body {
+      padding: 14px 18px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-note {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--fill);
+    }
+
+    .pricing-row {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pricing-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pricing-inputs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    @media (max-width: 680px) {
+      .pricing-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .input {
+      width: 100%;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <rect x="7" y="10" width="3" height="7" rx="1" />
+            <rect x="12" y="6" width="3" height="11" rx="1" />
+            <rect x="17" y="13" width="3" height="4" rx="1" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">AGY 每日用量</div>
+          <div class="brand-meta tabular" id="sync-meta">等待连接 MCP 数据源...</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="segmented" role="group" aria-label="时间范围" id="range-group">
+          <button type="button" data-range="7d">7天</button>
+          <button type="button" data-range="30d" class="active">30天</button>
+          <button type="button" data-range="90d">90天</button>
+          <button type="button" data-range="all">全部</button>
+        </div>
+        <button type="button" class="btn" id="open-pricing-btn">费率设置</button>
+        <button type="button" class="btn" id="refresh-btn">刷新</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="error-banner" id="error-banner"></div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" id="kpi-grid">
+      <div class="card"><div class="kpi-head">今日消耗</div><div class="kpi-value">--</div></div>
+      <div class="card"><div class="kpi-head">区间累计</div><div class="kpi-value">--</div></div>
+      <div class="card"><div class="kpi-head">估算费用</div><div class="kpi-value">--</div></div>
+      <div class="card"><div class="kpi-head">缓存命中率</div><div class="kpi-value">--</div></div>
+    </section>
+
+    <!-- Daily Trend Chart -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">每日消耗趋势</h2>
+          <div class="section-sub" id="chart-subtitle">按模型堆叠展示 · 点击任意柱状条可下钻查看当天模型统计与 Top 会话</div>
+        </div>
+        <div class="chart-controls">
+          <div class="segmented" role="group" aria-label="统计指标" id="metric-group">
+            <button type="button" data-metric="tokens" class="active">Token</button>
+            <button type="button" data-metric="cost">费用</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend-row" id="chart-legend"></div>
+
+      <div class="chart-scroll" id="chart-scroll">
+        <svg class="chart-svg" id="chart-svg" aria-label="每日消耗柱状图"></svg>
+      </div>
+    </section>
+
+    <!-- Day Drill-down -->
+    <section class="card" id="drill-section">
+      <div class="drill-header">
+        <div class="drill-title-wrap">
+          <h2 class="section-title tabular" id="drill-date-title">--</h2>
+          <span class="pill pill-primary" id="drill-today-badge" style="display:none;">今天</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn" id="prev-day-btn">← 前一天</button>
+          <button type="button" class="btn" id="next-day-btn">后一天 →</button>
+          <button type="button" class="btn" id="jump-today-btn">今天</button>
+        </div>
+      </div>
+
+      <div class="drill-pills tabular" id="drill-pills"></div>
+
+      <div class="two-col">
+        <div class="subcard">
+          <div class="subcard-head">
+            <span class="subcard-title">当天按模型汇总</span>
+            <span class="brand-meta tabular" id="day-models-count"></span>
+          </div>
+          <div class="list-stack" id="day-models-list"></div>
+        </div>
+
+        <div class="subcard">
+          <div class="subcard-head">
+            <span class="subcard-title">当天消耗 Top 会话（主+子合并）</span>
+            <div class="segmented" id="session-sort-group">
+              <button type="button" data-sort="tokens" class="active">按 Token</button>
+              <button type="button" data-sort="cost">按费用</button>
+            </div>
+          </div>
+          <div class="list-stack" id="day-sessions-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Range Model Breakdown Table -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">区间模型明细</h2>
+          <div class="section-sub">估算费用优先采用自定义费率，其次自动同步 OpenRouter 公开价（USD / 1M tokens）</div>
+        </div>
+      </div>
+      <div class="table-wrap" id="range-model-table"></div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="chart-tooltip"></div>
+
+  <!-- Pricing Settings Modal -->
+  <div class="modal-backdrop" id="pricing-modal" role="dialog" aria-modal="true" aria-label="模型费率设置">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:14px;font-weight:600;">模型费率设置</div>
+          <div class="brand-meta">单位：USD / 1M tokens · 更改将持久化保存并立即重算历史费用</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn" id="sync-openrouter-btn">从 OpenRouter 同步</button>
+          <button type="button" class="btn" id="close-pricing-btn">关闭</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-note">
+          优先级：手动自定义 &gt; OpenRouter 实时公开价（免费免 Key，自动缓存 24h） &gt; 默认兜底价。
+          <div class="brand-meta tabular" id="openrouter-status" style="margin-top:4px;">OpenRouter 状态等待同步...</div>
+        </div>
+        <div id="pricing-list" class="list-stack"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MODEL_COLORS = [
+        'var(--model-1)',
+        'var(--model-2)',
+        'var(--model-3)',
+        'var(--model-4)',
+        'var(--model-5)',
+        'var(--model-6)',
+      ];
+
+      const state = {
+        overview: null,
+        dayDetail: null,
+        range: '30d',
+        metric: 'tokens',
+        sessionSort: 'tokens',
+        selectedDate: '',
+        hostTimeZone: '',
+        chartHoveredIdx: -1,
+        busy: false,
+      };
+
+      let nextRpcId = 100;
+      const pendingRpc = new Map();
+      let didInitialTzSync = false;
+      let pricingPollTimer = null;
+      let pricingPollAttempts = 0;
+      let autoRefreshInflight = false;
+      let lastRefreshAtMs = 0;
+      let wasHidden = false;
+
+      const el = {
+        syncMeta: document.getElementById('sync-meta'),
+        errorBanner: document.getElementById('error-banner'),
+        kpiGrid: document.getElementById('kpi-grid'),
+        chartSubtitle: document.getElementById('chart-subtitle'),
+        chartLegend: document.getElementById('chart-legend'),
+        chartScroll: document.getElementById('chart-scroll'),
+        chartSvg: document.getElementById('chart-svg'),
+        chartTooltip: document.getElementById('chart-tooltip'),
+        drillDateTitle: document.getElementById('drill-date-title'),
+        drillTodayBadge: document.getElementById('drill-today-badge'),
+        drillPills: document.getElementById('drill-pills'),
+        dayModelsCount: document.getElementById('day-models-count'),
+        dayModelsList: document.getElementById('day-models-list'),
+        daySessionsList: document.getElementById('day-sessions-list'),
+        rangeModelTable: document.getElementById('range-model-table'),
+        pricingModal: document.getElementById('pricing-modal'),
+        pricingList: document.getElementById('pricing-list'),
+        openrouterStatus: document.getElementById('openrouter-status'),
+        syncOpenrouterBtn: document.getElementById('sync-openrouter-btn'),
+        refreshBtn: document.getElementById('refresh-btn'),
+        prevDayBtn: document.getElementById('prev-day-btn'),
+        nextDayBtn: document.getElementById('next-day-btn'),
+        jumpTodayBtn: document.getElementById('jump-today-btn'),
+      };
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtTok(n) {
+        const v = Number(n || 0);
+        if (!Number.isFinite(v) || v <= 0) return '0';
+        if (v >= 1_000_000_000) return (v / 1_000_000_000).toFixed(2) + 'B';
+        if (v >= 1_000_000) return (v / 1_000_000).toFixed(2) + 'M';
+        if (v >= 1_000) return (v / 1_000).toFixed(1) + 'K';
+        return String(Math.round(v));
+      }
+
+      function fmtExact(n) {
+        const v = Number(n || 0);
+        return Number.isFinite(v) ? Math.round(v).toLocaleString('en-US') : '0';
+      }
+
+      function fmtUsd(n) {
+        const v = Number(n || 0);
+        if (!Number.isFinite(v) || v <= 0) return '$0.00';
+        if (v < 0.01) return '$' + v.toFixed(4);
+        if (v < 10) return '$' + v.toFixed(2);
+        return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtPct(n) {
+        const v = Number(n || 0);
+        return (Number.isFinite(v) ? v.toFixed(1) : '0.0') + '%';
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return '--:--:--';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '--:--:--';
+        return d.toLocaleTimeString('zh-CN', { hour12: false });
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          el.errorBanner.textContent = '';
+          el.errorBanner.classList.remove('show');
+          return;
+        }
+        el.errorBanner.textContent = msg;
+        el.errorBanner.classList.add('show');
+      }
+
+      function setBusy(flag) {
+        state.busy = flag;
+        el.refreshBtn.disabled = flag;
+        el.refreshBtn.textContent = flag ? '同步中...' : '刷新';
+      }
+
+      function postRpc(payload) {
+        window.parent.postMessage(payload, '*');
+      }
+
+      function callServerTool(name, args) {
+        return new Promise((resolve, reject) => {
+          const id = ++nextRpcId;
+          const timer = window.setTimeout(() => {
+            if (pendingRpc.has(id)) {
+              pendingRpc.delete(id);
+              reject(new Error('工具调用超时: ' + name));
+            }
+          }, 20000);
+          pendingRpc.set(id, { resolve, reject, timer });
+          postRpc({
+            jsonrpc: '2.0',
+            id,
+            method: 'tools/call',
+            params: { name, arguments: args || {} },
+          });
+        });
+      }
+
+      function applyHostContext(ctx) {
+        if (!ctx || typeof ctx !== 'object') return;
+        if (ctx.theme === 'dark' || ctx.theme === 'light') {
+          document.documentElement.setAttribute('data-theme', ctx.theme);
+        }
+        if (ctx.timeZone && typeof ctx.timeZone === 'string') {
+          state.hostTimeZone = ctx.timeZone;
+        }
+        const vars = ctx.styles && ctx.styles.variables;
+        if (vars && typeof vars === 'object') {
+          const rootStyle = document.documentElement.style;
+          for (const [key, val] of Object.entries(vars)) {
+            if (typeof key === 'string' && key.startsWith('--') && typeof val === 'string') {
+              rootStyle.setProperty(key, val);
+            }
+          }
+        }
+      }
+
+      function applyBundle(bundle) {
+        if (!bundle || typeof bundle !== 'object') return;
+        const prevToday = state.overview && state.overview.todayDate;
+        if (bundle.overview) {
+          state.overview = bundle.overview;
+          state.range = bundle.overview.range || state.range;
+          if (!state.selectedDate) {
+            state.selectedDate = bundle.overview.defaultSelectedDate || bundle.overview.todayDate || '';
+          } else if (
+            prevToday &&
+            state.selectedDate === prevToday &&
+            bundle.overview.todayDate &&
+            bundle.overview.todayDate !== prevToday
+          ) {
+            state.selectedDate = bundle.overview.todayDate;
+          }
+        }
+        if (bundle.dayDetail) {
+          state.dayDetail = bundle.dayDetail;
+          if (bundle.dayDetail.date) {
+            state.selectedDate = bundle.dayDetail.date;
+          }
+        }
+        lastRefreshAtMs = Date.now();
+        renderAll();
+
+        const ps = bundle.overview && bundle.overview.pricingStatus;
+        if (ps && ps.syncing === true) {
+          if (pricingPollTimer === null && pricingPollAttempts < 6) {
+            pricingPollAttempts += 1;
+            pricingPollTimer = window.setTimeout(() => {
+              pricingPollTimer = null;
+              void reloadOverview({ range: state.range, forceRefresh: false, quiet: true });
+            }, 1500);
+          }
+        } else {
+          if (pricingPollTimer !== null) {
+            window.clearTimeout(pricingPollTimer);
+            pricingPollTimer = null;
+          }
+          pricingPollAttempts = 0;
+        }
+      }
+
+      function isViewVisible() {
+        return (
+          document.visibilityState === 'visible' &&
+          document.documentElement.clientWidth > 0 &&
+          document.documentElement.clientHeight > 0
+        );
+      }
+
+      async function triggerQuietRefresh(minIntervalMs = 2500) {
+        if (!state.overview || state.busy || autoRefreshInflight || !isViewVisible()) {
+          return;
+        }
+        if (Date.now() - lastRefreshAtMs < minIntervalMs) {
+          return;
+        }
+        autoRefreshInflight = true;
+        try {
+          await reloadOverview({
+            range: state.range,
+            forceRefresh: false,
+            quiet: true,
+          });
+        } finally {
+          autoRefreshInflight = false;
+        }
+      }
+
+      async function reloadOverview(opts) {
+        const forceRefresh = Boolean(opts && opts.forceRefresh);
+        const quiet = Boolean(opts && opts.quiet);
+        const range = (opts && opts.range) || state.range;
+        const selectedDate = (opts && opts.selectedDate !== undefined) ? opts.selectedDate : state.selectedDate;
+        if (!quiet) {
+          setBusy(true);
+          showError('');
+        }
+        try {
+          const res = await callServerTool('get_daily_usage', {
+            range,
+            timeZone: state.hostTimeZone || undefined,
+            forceRefresh,
+            selectedDate: selectedDate || undefined,
+          });
+          if (res && res.structuredContent) {
+            applyBundle(res.structuredContent);
+          }
+        } catch (err) {
+          if (!quiet) {
+            showError(err instanceof Error ? err.message : String(err));
+          }
+        } finally {
+          if (!quiet) {
+            setBusy(false);
+          }
+        }
+      }
+
+      async function selectDate(dateStr) {
+        if (!dateStr) return;
+        state.selectedDate = dateStr;
+        renderChart();
+        updateDayNavButtons();
+        try {
+          const res = await callServerTool('get_day_detail', {
+            date: dateStr,
+            timeZone: state.hostTimeZone || undefined,
+          });
+          if (res && res.structuredContent) {
+            state.dayDetail = res.structuredContent;
+            renderDrillDown();
+          }
+        } catch (err) {
+          showError(err instanceof Error ? err.message : String(err));
+        }
+      }
+
+      function renderHeader() {
+        const ov = state.overview;
+        if (!ov) return;
+        const st = ov.stats || {};
+        const archText = st.archivedConversations > 0 ? ` · ${st.archivedConversations} 个已归档缓存` : '';
+        el.syncMeta.textContent = `已扫描 ${st.scannedConversations || 0} 个会话${archText} · 时区 ${ov.timeZone || 'Local'} · 自动同步 · 同步于 ${fmtTime(ov.syncedAt)}`;
+
+        document.querySelectorAll('#range-group button').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-range') === state.range);
+        });
+        document.querySelectorAll('#metric-group button').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-metric') === state.metric);
+        });
+        document.querySelectorAll('#session-sort-group button').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-sort') === state.sessionSort);
+        });
+      }
+
+      function renderKpis() {
+        const ov = state.overview;
+        if (!ov) return;
+        const t = ov.today;
+        const rt = ov.rangeTotals;
+
+        let vsYestHtml = '昨日暂无数据';
+        if (t.yesterdayTokens > 0) {
+          const diffPct = ((t.totalTokens - t.yesterdayTokens) / t.yesterdayTokens) * 100;
+          const cls = diffPct > 0 ? 'delta-up' : 'delta-down';
+          const sign = diffPct > 0 ? '+' : '';
+          vsYestHtml = `<span class="${cls}">较昨日 ${sign}${diffPct.toFixed(0)}%</span>`;
+        } else if (t.totalTokens > 0) {
+          vsYestHtml = '<span class="delta-up">昨日 0</span>';
+        }
+
+        const avg7Text = t.avg7dTokens > 0 ? `7日活跃均 ${fmtTok(t.avg7dTokens)}` : '7日均值 --';
+
+        const compTotal = rt.totalTokens > 0 ? rt.totalTokens : 1;
+        const pIn = (rt.inputTokens / compTotal) * 100;
+        const pCw = (rt.cacheWriteTokens / compTotal) * 100;
+        const pCr = (rt.cacheReadTokens / compTotal) * 100;
+        const pOut = (rt.outputTokens / compTotal) * 100;
+
+        el.kpiGrid.innerHTML = `
+          <div class="card">
+            <div class="kpi-head">
+              <span>今日消耗</span>
+              <span class="kpi-tag tabular">${esc(t.date)}</span>
+            </div>
+            <div class="kpi-value tabular">${fmtTok(t.totalTokens)}</div>
+            <div class="kpi-sub tabular">
+              <span>约 ${fmtUsd(t.estimatedCostUsd)}</span>
+              <span>·</span>
+              ${vsYestHtml}
+            </div>
+            <div class="kpi-muted tabular">${t.requestCount} 次请求 · 命中率 ${fmtPct(t.cacheHitRate)} · ${avg7Text}</div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-head">
+              <span>区间累计</span>
+              <span class="kpi-tag tabular">${rt.activeDays}/${rt.totalDays} 活跃天</span>
+            </div>
+            <div class="kpi-value tabular">${fmtTok(rt.totalTokens)}</div>
+            <div class="kpi-sub tabular">
+              <span>活跃日均 ${fmtTok(rt.dailyAvgTokens)}</span>
+            </div>
+            <div class="kpi-muted tabular">总请求 ${fmtExact(rt.requestCount)} 次 · 输出 ${fmtTok(rt.outputTokens)}</div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-head">
+              <span>估算费用</span>
+              <span class="kpi-tag">${
+                ov.pricingStatus && ov.pricingStatus.modelCount > 0
+                  ? 'OpenRouter 实时价'
+                  : ov.pricingStatus && ov.pricingStatus.syncing
+                    ? '同步费率中'
+                    : '费率估算'
+              }</span>
+            </div>
+            <div class="kpi-value tabular">${fmtUsd(rt.estimatedCostUsd)}</div>
+            <div class="kpi-sub tabular">
+              <span class="delta-down">缓存节省约 ${fmtUsd(rt.cacheSavingsUsd)}</span>
+            </div>
+            <div class="kpi-muted tabular">今日省 ${fmtUsd(t.cacheSavingsUsd)} · 可在费率设置调整</div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-head">
+              <span>缓存命中率</span>
+              <span class="kpi-tag">区间汇总</span>
+            </div>
+            <div class="kpi-value tabular">${fmtPct(rt.cacheHitRate)}</div>
+            <div class="comp-bar" title="非缓存输入 / 缓存写 / 缓存读 / 输出">
+              <div class="comp-seg" style="width:${pIn.toFixed(2)}%;background:var(--tok-input)"></div>
+              <div class="comp-seg" style="width:${pCw.toFixed(2)}%;background:var(--tok-cw)"></div>
+              <div class="comp-seg" style="width:${pCr.toFixed(2)}%;background:var(--tok-cr)"></div>
+              <div class="comp-seg" style="width:${pOut.toFixed(2)}%;background:var(--tok-out)"></div>
+            </div>
+            <div class="comp-legend tabular">
+              <span><i class="dot" style="background:var(--tok-input)"></i>输入 ${fmtTok(rt.inputTokens)}</span>
+              <span><i class="dot" style="background:var(--tok-cw)"></i>写 ${fmtTok(rt.cacheWriteTokens)}</span>
+              <span><i class="dot" style="background:var(--tok-cr)"></i>读 ${fmtTok(rt.cacheReadTokens)}</span>
+              <span><i class="dot" style="background:var(--tok-out)"></i>出 ${fmtTok(rt.outputTokens)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function getModelColorMap(ov) {
+        const map = new Map();
+        const top = ov.topModels || [];
+        top.forEach((name, idx) => {
+          map.set(name, MODEL_COLORS[idx % 5]);
+        });
+        map.set('其他模型', MODEL_COLORS[5]);
+        return map;
+      }
+
+      function buildSeriesForChart(ov) {
+        const colorMap = getModelColorMap(ov);
+        const seriesNames = [...(ov.topModels || [])];
+        const hasOther = (ov.daily || []).some((d) =>
+          (d.byModel || []).some((m) => m.modelDisplayName === '其他模型')
+        );
+        if (hasOther) seriesNames.push('其他模型');
+
+        return seriesNames.map((name) => {
+          let total = 0;
+          for (const d of ov.daily || []) {
+            const hit = (d.byModel || []).find((m) => m.modelDisplayName === name);
+            if (hit) {
+              total += state.metric === 'tokens' ? hit.totalTokens : hit.estimatedCostUsd;
+            }
+          }
+          return {
+            key: name,
+            label: name,
+            color: colorMap.get(name) || MODEL_COLORS[5],
+            total,
+          };
+        });
+      }
+
+      function getDaySegments(day, seriesList) {
+        const segs = [];
+        for (const s of seriesList) {
+          const hit = (day.byModel || []).find((m) => m.modelDisplayName === s.key);
+          const val = hit ? Number(state.metric === 'tokens' ? hit.totalTokens : hit.estimatedCostUsd) : 0;
+          if (val > 0) {
+            segs.push({ label: s.label, color: s.color, value: val });
+          }
+        }
+        return segs;
+      }
+
+      function renderChart() {
+        const ov = state.overview;
+        if (!ov) return;
+        const daily = ov.daily || [];
+        const seriesList = buildSeriesForChart(ov);
+
+        el.chartSubtitle.textContent =
+          '按模型堆叠展示 · 点击任意柱状条可下钻查看当天模型统计与 Top 会话';
+
+        el.chartLegend.innerHTML = seriesList
+          .map(
+            (s) => `
+            <span class="legend-item tabular">
+              <i class="dot" style="background:${s.color}"></i>
+              <span>${esc(s.label)}</span>
+              <span style="color:var(--muted)">(${state.metric === 'tokens' ? fmtTok(s.total) : fmtUsd(s.total)})</span>
+            </span>`
+          )
+          .join('');
+
+        if (daily.length === 0) {
+          el.chartSvg.innerHTML = '';
+          return;
+        }
+
+        const containerWidth = Math.max(540, el.chartScroll.clientWidth || 760);
+        const padLeft = 56;
+        const padRight = 16;
+        const padTop = 18;
+        const padBottom = 30;
+        const height = 250;
+        const plotHeight = height - padTop - padBottom;
+
+        const minSlotW = daily.length > 60 ? 14 : 18;
+        const naturalWidth = Math.max(containerWidth, padLeft + padRight + daily.length * minSlotW);
+        const plotWidth = naturalWidth - padLeft - padRight;
+        const slotW = plotWidth / daily.length;
+        const barW = Math.max(5, Math.min(28, slotW * 0.66));
+
+        const maxVal = daily.reduce((mx, d) => {
+          const v = state.metric === 'tokens' ? Number(d.totalTokens || 0) : Number(d.estimatedCostUsd || 0);
+          return v > mx ? v : mx;
+        }, 0);
+        const yMax = maxVal > 0 ? maxVal * 1.12 : 1;
+
+        const yTicks = [0, 0.25, 0.5, 0.75, 1];
+        const parts = [];
+
+        for (const frac of yTicks) {
+          const y = padTop + plotHeight * (1 - frac);
+          const tickVal = yMax * frac;
+          const label = state.metric === 'tokens' ? fmtTok(tickVal) : fmtUsd(tickVal);
+          parts.push(
+            `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${(naturalWidth - padRight).toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1" />`
+          );
+          parts.push(
+            `<text x="${padLeft - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10.5" class="tabular">${esc(label)}</text>`
+          );
+        }
+
+        const labelStep = Math.max(1, Math.ceil(daily.length / 10));
+
+        daily.forEach((day, idx) => {
+          const slotX = padLeft + idx * slotW;
+          const barX = slotX + (slotW - barW) / 2;
+          const isSelected = day.date === state.selectedDate;
+
+          const segs = getDaySegments(day, seriesList);
+          let curY = padTop + plotHeight;
+          const rects = [];
+
+          for (const seg of segs) {
+            const segH = (seg.value / yMax) * plotHeight;
+            if (segH <= 0) continue;
+            const drawH = Math.max(1.5, segH);
+            curY -= drawH;
+            rects.push(
+              `<rect x="${barX.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${drawH.toFixed(1)}" fill="${seg.color}" rx="1.5" />`
+            );
+          }
+
+          if (isSelected) {
+            const cx = slotX + slotW / 2;
+            parts.push(
+              `<polygon points="${(cx - 4).toFixed(1)},6 ${(cx + 4).toFixed(1)},6 ${cx.toFixed(1)},12" fill="var(--primary)" />`
+            );
+          }
+
+          const showXLabel =
+            idx === 0 ||
+            idx === daily.length - 1 ||
+            (idx % labelStep === 0 && daily.length - 1 - idx >= Math.ceil(labelStep * 0.5));
+          const xText = showXLabel
+            ? `<text x="${(slotX + slotW / 2).toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="${isSelected ? 'var(--primary)' : 'var(--muted)'}" font-weight="${isSelected ? '600' : '400'}" font-size="10.5" class="tabular">${esc(day.date.slice(5))}</text>`
+            : '';
+
+          parts.push(`
+            <g class="bar-col ${isSelected ? 'selected' : ''}" data-idx="${idx}">
+              <rect class="bar-hit" x="${slotX.toFixed(1)}" y="${padTop}" width="${slotW.toFixed(1)}" height="${plotHeight}" fill="transparent" rx="3" />
+              ${rects.join('')}
+              ${xText}
+            </g>
+          `);
+        });
+
+        el.chartSvg.setAttribute('viewBox', `0 0 ${naturalWidth} ${height}`);
+        el.chartSvg.style.width = naturalWidth + 'px';
+        el.chartSvg.innerHTML = parts.join('');
+
+        if (naturalWidth > containerWidth) {
+          el.chartScroll.scrollLeft = el.chartScroll.scrollWidth;
+        }
+      }
+
+      function positionTooltip(clientX, clientY) {
+        const pad = 12;
+        const rect = el.chartTooltip.getBoundingClientRect();
+        let left = clientX + 14;
+        let top = clientY - 12;
+        if (left + rect.width + pad > window.innerWidth) {
+          left = clientX - rect.width - 14;
+        }
+        if (top + rect.height + pad > window.innerHeight) {
+          top = window.innerHeight - rect.height - pad;
+        }
+        if (top < pad) top = pad;
+        if (left < pad) left = pad;
+        el.chartTooltip.style.left = left + 'px';
+        el.chartTooltip.style.top = top + 'px';
+      }
+
+      function showChartTooltip(idx, clientX, clientY) {
+        const ov = state.overview;
+        if (!ov || !ov.daily || !ov.daily[idx]) return;
+        const day = ov.daily[idx];
+        const seriesList = buildSeriesForChart(ov);
+        const segs = getDaySegments(day, seriesList);
+
+        const segHtml = segs.length
+          ? `<div class="tooltip-divider"></div>` +
+            segs
+              .map(
+                (s) => `
+              <div class="tooltip-row tabular">
+                <span><i class="dot" style="background:${s.color}"></i>${esc(s.label)}</span>
+                <span>${state.metric === 'tokens' ? fmtTok(s.value) : fmtUsd(s.value)}</span>
+              </div>`
+              )
+              .join('')
+          : '';
+
+        el.chartTooltip.innerHTML = `
+          <div class="tooltip-date tabular">${esc(day.date)}${day.date === ov.todayDate ? '（今天）' : ''}</div>
+          <div class="tooltip-row tabular"><span>总 Token</span><strong>${fmtTok(day.totalTokens)}</strong></div>
+          <div class="tooltip-row tabular"><span>估算费用</span><strong>${fmtUsd(day.estimatedCostUsd)}</strong></div>
+          <div class="tooltip-row tabular"><span>缓存命中率</span><span>${fmtPct(day.cacheHitRate)}</span></div>
+          <div class="tooltip-row tabular"><span>请求次数</span><span>${fmtExact(day.requestCount)}</span></div>
+          ${segHtml}
+        `;
+        el.chartTooltip.classList.add('show');
+        positionTooltip(clientX, clientY);
+      }
+
+      function hideChartTooltip() {
+        el.chartTooltip.classList.remove('show');
+      }
+
+      function updateDayNavButtons() {
+        const daily = (state.overview && state.overview.daily) || [];
+        const idx = daily.findIndex((d) => d.date === state.selectedDate);
+        el.prevDayBtn.disabled = idx <= 0 && daily.length > 0;
+        el.nextDayBtn.disabled = idx === -1 || idx >= daily.length - 1;
+        const todayDate = state.overview && state.overview.todayDate;
+        el.jumpTodayBtn.disabled = !todayDate || state.selectedDate === todayDate;
+      }
+
+      function renderDrillDown() {
+        const detail = state.dayDetail;
+        const ov = state.overview;
+        const todayDate = ov ? ov.todayDate : '';
+        if (!detail) return;
+
+        el.drillDateTitle.textContent = detail.date + ' 明细';
+        el.drillTodayBadge.style.display = detail.date === todayDate ? 'inline-flex' : 'none';
+        updateDayNavButtons();
+
+        const dt = detail.totals;
+        el.drillPills.innerHTML = `
+          <span class="pill">总 Token：<strong>${fmtTok(dt.totalTokens)}</strong> (${fmtExact(dt.totalTokens)})</span>
+          <span class="pill">估算费用：<strong>${fmtUsd(dt.estimatedCostUsd)}</strong></span>
+          <span class="pill">缓存节省：<strong>${fmtUsd(dt.cacheSavingsUsd)}</strong></span>
+          <span class="pill">命中率：<strong>${fmtPct(dt.cacheHitRate)}</strong></span>
+          <span class="pill">请求数：<strong>${fmtExact(dt.requestCount)}</strong></span>
+          <span class="pill">活跃会话：<strong>${dt.sessionCount}</strong></span>
+        `;
+
+        // Day Models
+        const dayModels = detail.modelBreakdown || [];
+        el.dayModelsCount.textContent = `${dayModels.length} 个模型`;
+        if (dayModels.length === 0) {
+          el.dayModelsList.innerHTML = '<div class="empty-state">该日无模型调用记录</div>';
+        } else {
+          const maxModelTok = Math.max(...dayModels.map((m) => m.totalTokens || 0), 1);
+          const colorMap = ov ? getModelColorMap(ov) : new Map();
+          el.dayModelsList.innerHTML = dayModels
+            .map((m, idx) => {
+              const w = Math.max(3, Math.round((m.totalTokens / maxModelTok) * 100));
+              const dotColor = colorMap.get(m.modelDisplayName) || MODEL_COLORS[idx % 5];
+              return `
+                <div class="item-row">
+                  <div class="item-top">
+                    <span class="item-name"><i class="dot" style="background:${dotColor}"></i>${esc(m.modelDisplayName)}</span>
+                    <span class="item-metrics tabular">${fmtTok(m.totalTokens)} · ${fmtUsd(m.estimatedCostUsd)}</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${w}%;background:${dotColor}"></div></div>
+                  <div class="item-sub tabular">
+                    <span>输入 ${fmtTok(m.inputTokens)} / 写 ${fmtTok(m.cacheWriteTokens)} / 读 ${fmtTok(m.cacheReadTokens)} / 出 ${fmtTok(m.outputTokens)}</span>
+                    <span>${m.requestCount} 次 · 命中 ${fmtPct(m.hitRate)}</span>
+                  </div>
+                </div>`;
+            })
+            .join('');
+        }
+
+        // Top Root Sessions
+        const rawSessions = [...(detail.topSessions || [])];
+        if (state.sessionSort === 'cost') {
+          rawSessions.sort((a, b) => (b.estimatedCostUsd - a.estimatedCostUsd) || (b.totalTokens - a.totalTokens));
+        } else {
+          rawSessions.sort((a, b) => (b.totalTokens - a.totalTokens) || (b.requestCount - a.requestCount));
+        }
+
+        if (rawSessions.length === 0) {
+          el.daySessionsList.innerHTML = '<div class="empty-state">该日无会话记录</div>';
+        } else {
+          const maxSessVal = Math.max(
+            ...rawSessions.map((s) => (state.sessionSort === 'cost' ? s.estimatedCostUsd : s.totalTokens)),
+            0.0001
+          );
+          el.daySessionsList.innerHTML = rawSessions
+            .map((s) => {
+              const curVal = state.sessionSort === 'cost' ? s.estimatedCostUsd : s.totalTokens;
+              const w = Math.max(3, Math.round((curVal / maxSessVal) * 100));
+              const subBadge = s.subagentCount > 0 ? `<span class="pill">+${s.subagentCount} 子会话</span>` : '';
+              const archBadge = s.archived ? '<span class="pill">已归档</span>' : '';
+              return `
+                <div class="item-row">
+                  <div class="item-top">
+                    <div class="item-title-wrap">
+                      <span class="item-name" title="${esc(s.title)}">${esc(s.title)}</span>
+                      <span class="mono item-short-id">#${esc(s.shortId)}</span>
+                    </div>
+                    <span class="item-metrics tabular">${fmtTok(s.totalTokens)} · ${fmtUsd(s.estimatedCostUsd)}</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${w}%"></div></div>
+                  <div class="item-sub tabular">
+                    <span>${esc(s.primaryModel)} ${subBadge} ${archBadge}</span>
+                    <span>${s.requestCount} 次 · 命中 ${fmtPct(s.cacheHitRate)}</span>
+                  </div>
+                </div>`;
+            })
+            .join('');
+        }
+      }
+
+      function renderRangeModelTable() {
+        const ov = state.overview;
+        if (!ov) return;
+        const models = ov.modelBreakdown || [];
+        if (models.length === 0) {
+          el.rangeModelTable.innerHTML = '<div class="empty-state">当前时间范围内暂无用量记录</div>';
+          return;
+        }
+        const rows = models
+          .map((m) => {
+            const tag =
+              m.pricingSource === 'custom'
+                ? '自定义'
+                : m.pricingSource === 'openrouter'
+                  ? 'OpenRouter'
+                  : '默认';
+            const titleAttr = m.openrouterId ? ` title="OpenRouter: ${esc(m.openrouterId)}"` : '';
+            return `
+              <tr class="tabular">
+                <td><strong>${esc(m.modelDisplayName)}</strong></td>
+                <td>${fmtExact(m.requestCount)}</td>
+                <td>${fmtTok(m.inputTokens)}</td>
+                <td>${fmtTok(m.cacheWriteTokens)}</td>
+                <td>${fmtTok(m.cacheReadTokens)}</td>
+                <td>${fmtTok(m.outputTokens)}</td>
+                <td>${fmtPct(m.hitRate)}</td>
+                <td><strong>${fmtTok(m.totalTokens)}</strong></td>
+                <td><strong>${fmtUsd(m.estimatedCostUsd)}</strong> <span class="pill"${titleAttr}>${tag}</span></td>
+              </tr>`;
+          })
+          .join('');
+
+        el.rangeModelTable.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>模型</th>
+                <th>请求</th>
+                <th>非缓存输入</th>
+                <th>缓存写</th>
+                <th>缓存读</th>
+                <th>输出</th>
+                <th>命中率</th>
+                <th>总 Token</th>
+                <th>估算费用</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      function renderPricingModal() {
+        const ov = state.overview || {};
+        const ps = ov.pricingStatus || {};
+        if (ps.syncing && !(ps.modelCount > 0)) {
+          el.openrouterStatus.textContent = '正在后台同步 OpenRouter 费率...';
+        } else if (ps.modelCount > 0) {
+          const syncStr = ps.fetchedAt ? fmtTime(ps.fetchedAt) : '--:--:--';
+          const syncingNote = ps.syncing ? ' · 正在后台更新' : '';
+          const errNote = ps.lastError ? `（最近同步异常: ${ps.lastError}）` : '';
+          el.openrouterStatus.textContent = `OpenRouter 已同步 ${ps.modelCount} 个模型 · 同步于 ${syncStr}${syncingNote}${errNote}`;
+        } else if (ps.lastError) {
+          el.openrouterStatus.textContent = `OpenRouter 暂未同步成功: ${ps.lastError}（当前使用自定义/默认兜底价）`;
+        } else {
+          el.openrouterStatus.textContent = 'OpenRouter 暂未同步（当前使用自定义/默认兜底价）';
+        }
+
+        const catalog = ov.pricingCatalog || [];
+        if (catalog.length === 0) {
+          el.pricingList.innerHTML = '<div class="empty-state">暂无可配置的模型记录</div>';
+          return;
+        }
+        el.pricingList.innerHTML = catalog
+          .map((item) => {
+            const srcLabel =
+              item.source === 'custom'
+                ? '自定义费率'
+                : item.source === 'openrouter'
+                  ? 'OpenRouter'
+                  : '默认兜底';
+            const orBadge = item.openrouterId
+              ? `<span class="mono" style="font-size:11px;color:var(--muted);margin-left:6px">→ ${esc(item.openrouterId)}</span>`
+              : '';
+            return `
+              <div class="pricing-row" data-key="${esc(item.pricingKey)}">
+                <div class="pricing-row-head">
+                  <div>
+                    <strong>${esc(item.modelDisplayName)}</strong>
+                    <span class="mono" style="font-size:11px;color:var(--muted);margin-left:6px">${esc(item.sampleModel)}</span>
+                    ${orBadge}
+                  </div>
+                  <span class="pill ${item.source === 'custom' ? 'pill-primary' : ''}">${srcLabel}</span>
+                </div>
+                <div class="pricing-inputs">
+                  <div>
+                    <label class="field-label">输入 ($/1M)</label>
+                    <input class="input tabular" type="number" step="0.001" min="0" data-field="input" value="${item.rates.input}" />
+                  </div>
+                  <div>
+                    <label class="field-label">缓存写 ($/1M)</label>
+                    <input class="input tabular" type="number" step="0.001" min="0" data-field="cacheWrite" value="${item.rates.cacheWrite}" />
+                  </div>
+                  <div>
+                    <label class="field-label">缓存读 ($/1M)</label>
+                    <input class="input tabular" type="number" step="0.001" min="0" data-field="cacheRead" value="${item.rates.cacheRead}" />
+                  </div>
+                  <div>
+                    <label class="field-label">输出 ($/1M)</label>
+                    <input class="input tabular" type="number" step="0.001" min="0" data-field="output" value="${item.rates.output}" />
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-primary" data-action="save-price">保存</button>
+                    <button type="button" class="btn" data-action="reset-price" ${item.source === 'custom' ? '' : 'disabled'}>恢复</button>
+                  </div>
+                </div>
+              </div>`;
+          })
+          .join('');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderKpis();
+        renderChart();
+        renderDrillDown();
+        renderRangeModelTable();
+        if (el.pricingModal.classList.contains('open')) {
+          renderPricingModal();
+        }
+      }
+
+      // Event bindings
+      document.getElementById('range-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-range]');
+        if (!btn) return;
+        const r = btn.getAttribute('data-range');
+        if (!r || r === state.range) return;
+        state.range = r;
+        void reloadOverview({ range: r });
+      });
+
+      document.getElementById('metric-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-metric]');
+        if (!btn) return;
+        const m = btn.getAttribute('data-metric');
+        if (!m || m === state.metric) return;
+        state.metric = m;
+        renderHeader();
+        renderChart();
+      });
+
+      document.getElementById('session-sort-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-sort]');
+        if (!btn) return;
+        const sortKey = btn.getAttribute('data-sort');
+        if (!sortKey || sortKey === state.sessionSort) return;
+        state.sessionSort = sortKey;
+        renderHeader();
+        renderDrillDown();
+      });
+
+      el.refreshBtn.addEventListener('click', () => {
+        void reloadOverview({ forceRefresh: true });
+      });
+
+      el.prevDayBtn.addEventListener('click', () => {
+        const daily = (state.overview && state.overview.daily) || [];
+        const idx = daily.findIndex((d) => d.date === state.selectedDate);
+        if (idx > 0) void selectDate(daily[idx - 1].date);
+      });
+
+      el.nextDayBtn.addEventListener('click', () => {
+        const daily = (state.overview && state.overview.daily) || [];
+        const idx = daily.findIndex((d) => d.date === state.selectedDate);
+        if (idx >= 0 && idx < daily.length - 1) void selectDate(daily[idx + 1].date);
+      });
+
+      el.jumpTodayBtn.addEventListener('click', () => {
+        if (state.overview && state.overview.todayDate) {
+          void selectDate(state.overview.todayDate);
+        }
+      });
+
+      el.chartSvg.addEventListener('mousemove', (e) => {
+        const col = e.target.closest('.bar-col');
+        if (!col) {
+          hideChartTooltip();
+          return;
+        }
+        const idx = Number(col.getAttribute('data-idx'));
+        if (Number.isInteger(idx)) {
+          showChartTooltip(idx, e.clientX, e.clientY);
+        }
+      });
+
+      el.chartSvg.addEventListener('mouseleave', () => {
+        hideChartTooltip();
+      });
+
+      el.chartSvg.addEventListener('click', (e) => {
+        const col = e.target.closest('.bar-col');
+        if (!col) return;
+        const idx = Number(col.getAttribute('data-idx'));
+        const day = state.overview && state.overview.daily && state.overview.daily[idx];
+        if (day) {
+          void selectDate(day.date);
+        }
+      });
+
+      document.getElementById('open-pricing-btn').addEventListener('click', () => {
+        renderPricingModal();
+        el.pricingModal.classList.add('open');
+      });
+
+      el.syncOpenrouterBtn.addEventListener('click', async () => {
+        showError('');
+        el.syncOpenrouterBtn.disabled = true;
+        el.syncOpenrouterBtn.textContent = '同步中...';
+        try {
+          const res = await callServerTool('sync_openrouter_pricing', {
+            range: state.range,
+            timeZone: state.hostTimeZone || undefined,
+            selectedDate: state.selectedDate || undefined,
+          });
+          const sc = res && res.structuredContent;
+          if (sc) {
+            applyBundle(sc);
+            if (sc.syncResult && !sc.syncResult.ok && sc.syncResult.error) {
+              showError('OpenRouter 同步失败: ' + sc.syncResult.error);
+            }
+          }
+        } catch (err) {
+          showError(err instanceof Error ? err.message : String(err));
+        } finally {
+          el.syncOpenrouterBtn.disabled = false;
+          el.syncOpenrouterBtn.textContent = '从 OpenRouter 同步';
+        }
+      });
+
+      document.getElementById('close-pricing-btn').addEventListener('click', () => {
+        el.pricingModal.classList.remove('open');
+      });
+
+      el.pricingModal.addEventListener('click', (e) => {
+        if (e.target === el.pricingModal) {
+          el.pricingModal.classList.remove('open');
+        }
+      });
+
+      el.pricingList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const row = btn.closest('.pricing-row');
+        if (!row) return;
+        const modelKey = row.getAttribute('data-key') || '';
+        const action = btn.getAttribute('data-action');
+        if (!modelKey) return;
+
+        showError('');
+        btn.disabled = true;
+        try {
+          if (action === 'reset-price') {
+            const res = await callServerTool('save_model_pricing', {
+              modelKey,
+              reset: true,
+              range: state.range,
+              timeZone: state.hostTimeZone || undefined,
+              selectedDate: state.selectedDate || undefined,
+            });
+            if (res && res.structuredContent) applyBundle(res.structuredContent);
+          } else if (action === 'save-price') {
+            const getNum = (field) => {
+              const inp = row.querySelector(`input[data-field="${field}"]`);
+              return inp ? Number(inp.value) : NaN;
+            };
+            const inputPerM = getNum('input');
+            const cacheWritePerM = getNum('cacheWrite');
+            const cacheReadPerM = getNum('cacheRead');
+            const outputPerM = getNum('output');
+            if ([inputPerM, cacheWritePerM, cacheReadPerM, outputPerM].some((v) => !Number.isFinite(v) || v < 0)) {
+              showError('费率必须为大于等于 0 的有效数字');
+              return;
+            }
+            const res = await callServerTool('save_model_pricing', {
+              modelKey,
+              reset: false,
+              inputPerM,
+              cacheWritePerM,
+              cacheReadPerM,
+              outputPerM,
+              range: state.range,
+              timeZone: state.hostTimeZone || undefined,
+              selectedDate: state.selectedDate || undefined,
+            });
+            if (res && res.structuredContent) applyBundle(res.structuredContent);
+          }
+        } catch (err) {
+          showError(err instanceof Error ? err.message : String(err));
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.overview) renderChart();
+      });
+
+      wasHidden = !isViewVisible();
+
+      document.addEventListener('visibilitychange', () => {
+        if (isViewVisible()) {
+          wasHidden = false;
+          void triggerQuietRefresh(2500);
+        } else {
+          wasHidden = true;
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        if (isViewVisible()) {
+          wasHidden = false;
+          void triggerQuietRefresh(2500);
+        }
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          const visibleNow = isViewVisible();
+          if (wasHidden && visibleNow) {
+            if (state.overview) renderChart();
+            void triggerQuietRefresh(1500);
+          }
+          wasHidden = !visibleNow;
+        });
+        ro.observe(document.documentElement);
+      }
+
+      window.addEventListener('pageshow', () => {
+        if (isViewVisible()) {
+          wasHidden = false;
+          void triggerQuietRefresh(1500);
+        }
+      });
+
+      document.addEventListener('pointerenter', () => {
+        if (isViewVisible()) {
+          void triggerQuietRefresh(2000);
+        }
+      });
+
+      document.addEventListener('pointerdown', () => {
+        if (isViewVisible()) {
+          void triggerQuietRefresh(2000);
+        }
+      });
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        let wasIntersecting = isViewVisible();
+        const io = new IntersectionObserver((entries) => {
+          const entry = entries && entries[0];
+          if (!entry) return;
+          const nowIntersecting = Boolean(entry.isIntersecting);
+          if (!wasIntersecting && nowIntersecting && isViewVisible()) {
+            if (state.overview) renderChart();
+            void triggerQuietRefresh(1500);
+          }
+          wasIntersecting = nowIntersecting;
+        });
+        io.observe(document.body);
+      }
+
+      window.setInterval(() => {
+        if (isViewVisible()) {
+          void triggerQuietRefresh(2500);
+        }
+      }, 3000);
+
+      // Register MCP App message listener BEFORE sending ui/initialize.
+      window.addEventListener('message', (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return;
+
+        if (msg.method === 'ping' && msg.id !== undefined) {
+          postRpc({ jsonrpc: '2.0', id: msg.id, result: {} });
+          return;
+        }
+
+        if (msg.id === 1) {
+          if (msg.error) {
+            showError('MCP 初始化失败: ' + (msg.error.message || '未知错误'));
+            return;
+          }
+          const result = msg.result || {};
+          applyHostContext(result.hostContext);
+          postRpc({
+            jsonrpc: '2.0',
+            method: 'ui/notifications/initialized',
+            params: {},
+          });
+          return;
+        }
+
+        if (msg.id !== undefined && pendingRpc.has(msg.id)) {
+          const entry = pendingRpc.get(msg.id);
+          pendingRpc.delete(msg.id);
+          window.clearTimeout(entry.timer);
+          if (msg.error) {
+            entry.reject(new Error(msg.error.message || 'MCP 工具调用失败'));
+          } else {
+            entry.resolve(msg.result);
+          }
+          return;
+        }
+
+        if (msg.method === 'ui/notifications/host-context-changed') {
+          applyHostContext(msg.params);
+          return;
+        }
+
+        if (msg.method === 'ui/notifications/tool-result' && msg.params) {
+          const sc = msg.params.structuredContent;
+          if (sc && sc.overview) {
+            applyBundle(sc);
+            const browserOffsetMin = -new Date().getTimezoneOffset();
+            const tzNameDiff = Boolean(
+              state.hostTimeZone &&
+              sc.overview.timeZone &&
+              state.hostTimeZone !== sc.overview.timeZone
+            );
+            const offsetDiff =
+              typeof sc.overview.timeZoneOffsetMinutes !== 'number' ||
+              browserOffsetMin !== sc.overview.timeZoneOffsetMinutes;
+            if (!didInitialTzSync && tzNameDiff && offsetDiff) {
+              didInitialTzSync = true;
+              void reloadOverview({ range: state.range, forceRefresh: false });
+            }
+          }
+        }
+      });
+
+      postRpc({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'ui/initialize',
+        params: {
+          appInfo: { name: 'agy-monitor-daily', version: '0.2.0' },
+          appCapabilities: {},
+          protocolVersion: '2026-01-26',
+        },
+      });
+    })();
+  </script>
+</body>
+</html>

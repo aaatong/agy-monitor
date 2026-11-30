@@ -7,73 +7,124 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: var(--color-background-primary, #f7f7f8);
-      --card: var(--color-background-secondary, #ffffff);
-      --fill: var(--color-background-tertiary, #eff0f1);
-      --fg: var(--color-text-primary, #1d1f21);
-      --fg-2: var(--color-text-secondary, #4b5563);
-      --muted: var(--color-text-tertiary, #6b7280);
-      --border: var(--color-border-primary, rgba(0, 0, 0, 0.1));
-      --line: rgba(0, 0, 0, 0.07);
-      --primary: var(--color-text-info, #007acc);
-      --success: var(--color-text-success, #1d8f6a);
-      --warning: var(--color-text-warning, #c88a1e);
-      --danger: var(--color-text-danger, #cb3d3d);
-      --tok-input: #007acc;
-      --tok-cw: #c88a1e;
-      --tok-cr: #1d8f6a;
-      --tok-out: #7c5ce6;
-      --model-1: #007acc;
-      --model-2: #1d8f6a;
-      --model-3: #7c5ce6;
-      --model-4: #c88a1e;
-      --model-5: #d95d7a;
-      --model-6: #64748b;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-      --font: var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      /* Surfaces harmonized with Antigravity host tokens */
+      --bg-host: var(--color-background-primary, #f3f5f8);
+      --bg-panel: var(--color-background-secondary, #ffffff);
+      --bg-subtle: var(--color-background-tertiary, #edf0f4);
+      --bg-canvas: color-mix(in srgb, var(--fg) 3%, var(--bg-host));
+      --bg-hover: color-mix(in srgb, var(--fg) 4.5%, transparent);
+      --bg-well: color-mix(in srgb, var(--fg) 2.6%, var(--bg-panel));
+
+      /* Ink hierarchy */
+      --fg: var(--color-text-primary, #111827);
+      --fg-2: var(--color-text-secondary, #475467);
+      --muted: var(--color-text-tertiary, #667085);
+      --faint: color-mix(in srgb, var(--fg) 36%, transparent);
+
+      /* Structural lines */
+      --border: var(--color-border-primary, rgba(15, 23, 42, 0.1));
+      --line: color-mix(in srgb, var(--fg) 7.5%, transparent);
+      --line-strong: color-mix(in srgb, var(--fg) 14%, transparent);
+
+      /* AGY Refined Cobalt & Mineral Teal semantic palette */
+      --accent: var(--color-text-info, #2b5fc4);
+      --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+      --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+      --success: var(--color-text-success, #2a8f85);
+      --warning: var(--color-text-warning, #c4842d);
+      --danger: var(--color-text-danger, #c94a4a);
+
+      /* Bright, fresh token composition palette */
+      --tok-cr: #34c798;
+      --tok-cw: #f3b133;
+      --tok-in: #5aa9ff;
+      --tok-out: #ff7854;
+
+      /* Lively, airy model palette (bright warm anchor for top models) */
+      --model-1: #ff7854;
+      --model-2: #f3b133;
+      --model-3: #34c798;
+      --model-4: #5aa9ff;
+      --model-5: #a58bff;
+      --model-6: #cbd5e1;
+
+      /* Elevation & geometry */
+      --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px var(--border);
+      --shadow-float: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-pill: 0 1px 2px rgba(15, 23, 42, 0.08);
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+
+      /* Typography */
+      --font: var(--font-sans, "Google Sans Flex", "Google Sans", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+      --mono: "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: var(--color-background-primary, #14161a);
-      --card: var(--color-background-secondary, #1c1f25);
-      --fill: var(--color-background-tertiary, #252932);
-      --fg: var(--color-text-primary, #eceff4);
-      --fg-2: var(--color-text-secondary, #b8c0cc);
-      --muted: var(--color-text-tertiary, #848d9a);
-      --border: var(--color-border-primary, rgba(255, 255, 255, 0.11));
-      --line: rgba(255, 255, 255, 0.08);
-      --primary: var(--color-text-info, #4da3e8);
-      --success: var(--color-text-success, #3fb98f);
-      --warning: var(--color-text-warning, #e0a938);
-      --danger: var(--color-text-danger, #e06c75);
-      --tok-input: #4da3e8;
-      --tok-cw: #e0a938;
-      --tok-cr: #3fb98f;
-      --tok-out: #a78bfa;
-      --model-1: #4da3e8;
-      --model-2: #3fb98f;
-      --model-3: #a78bfa;
-      --model-4: #e0a938;
-      --model-5: #f472b6;
-      --model-6: #94a3b8;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+      --bg-host: var(--color-background-primary, #111318);
+      --bg-panel: var(--color-background-secondary, #181b22);
+      --bg-subtle: var(--color-background-tertiary, #222631);
+      --bg-canvas: color-mix(in srgb, #000000 18%, var(--bg-host));
+      --bg-hover: color-mix(in srgb, var(--fg) 6%, transparent);
+      --bg-well: color-mix(in srgb, #000000 16%, var(--bg-panel));
+
+      --fg: var(--color-text-primary, #f1f5f9);
+      --fg-2: var(--color-text-secondary, #b8c2d1);
+      --muted: var(--color-text-tertiary, #808b9b);
+      --faint: color-mix(in srgb, var(--fg) 34%, transparent);
+
+      --border: var(--color-border-primary, rgba(255, 255, 255, 0.09));
+      --line: color-mix(in srgb, var(--fg) 8.5%, transparent);
+      --line-strong: color-mix(in srgb, var(--fg) 15%, transparent);
+
+      --accent: var(--color-text-info, #528bff);
+      --accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);
+      --accent-ring: color-mix(in srgb, var(--accent) 36%, transparent);
+      --success: var(--color-text-success, #42b8ae);
+      --warning: var(--color-text-warning, #d9a45b);
+      --danger: var(--color-text-danger, #e57373);
+
+      --tok-cr: #44d4a6;
+      --tok-cw: #f7bf4f;
+      --tok-in: #6cb4ff;
+      --tok-out: #ff8566;
+
+      --model-1: #ff8566;
+      --model-2: #f7bf4f;
+      --model-3: #44d4a6;
+      --model-4: #6cb4ff;
+      --model-5: #b29cff;
+      --model-6: #64748b;
+
+      --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--border);
+      --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line-strong);
+      --shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--fg) 20%, transparent) transparent;
+    }
+
+    html {
+      scrollbar-gutter: stable;
+    }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       min-height: 100%;
-      background: var(--bg);
+      background: var(--bg-canvas);
       color: var(--fg);
       font-family: var(--font);
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
     button, input {
@@ -81,74 +132,128 @@
       color: inherit;
     }
 
-    button { cursor: pointer; }
+    button {
+      cursor: pointer;
+    }
+
+    :focus {
+      outline: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
     .tabular { font-variant-numeric: tabular-nums; }
     .mono { font-family: var(--mono); }
 
-    /* Sticky Header */
-    .header {
+    /* Sticky Top Command Bar */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg-host) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
     }
 
-    .header-inner {
-      max-width: 1180px;
+    .topbar-inner {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 10px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 12px 16px;
     }
 
-    .brand {
+    .brand-lockup {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       min-width: 0;
     }
 
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--primary) 14%, transparent);
-      color: var(--primary);
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      flex: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex: none;
+    }
+
+    .brand-copy {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      min-width: 0;
     }
 
     .brand-title {
       font-size: 15px;
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      margin: 0;
     }
 
-    .brand-meta {
-      font-size: 11px;
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
       color: var(--muted);
+      min-width: 0;
     }
 
-    .header-actions {
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      flex: none;
+      position: relative;
+    }
+
+    .live-dot.is-busy {
+      background: var(--accent);
+    }
+
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: inherit;
+      opacity: 0.4;
+      animation: agy-pulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes agy-pulse {
+      0% { transform: scale(1); opacity: 0.42; }
+      70%, 100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .topbar-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
 
+    /* Segmented Control */
     .segmented {
       display: inline-flex;
+      align-items: center;
       padding: 2px;
       gap: 2px;
       border-radius: 8px;
-      background: var(--fill);
+      background: var(--bg-subtle);
       border: 1px solid var(--line);
     }
 
@@ -158,220 +263,485 @@
       color: var(--muted);
       font-size: 12px;
       font-weight: 500;
-      padding: 4px 10px;
+      height: 24px;
+      padding: 0 10px;
       border-radius: 6px;
-      transition: background-color 120ms ease, color 120ms ease;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
     }
 
-    .segmented button:hover { color: var(--fg); }
+    .segmented button:hover {
+      color: var(--fg);
+    }
 
     .segmented button.active {
-      background: var(--card);
+      background: var(--bg-panel);
       color: var(--fg);
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-pill);
     }
 
+    .segmented-compact button {
+      height: 22px;
+      padding: 0 8px;
+      font-size: 11.5px;
+    }
+
+    /* Buttons */
     .btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 7px;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--bg-panel);
       color: var(--fg-2);
       font-size: 12px;
       font-weight: 500;
-      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
     }
 
-    .btn:hover {
-      background: var(--fill);
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--line-strong);
       color: var(--fg);
     }
 
     .btn:disabled {
-      opacity: 0.55;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
+    .btn-sm {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+    }
+
+    .btn-icon {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #ffffff;
     }
 
-    .btn-primary:hover {
-      opacity: 0.92;
-      background: var(--primary);
+    .btn-accent:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 88%, #000000);
+      border-color: color-mix(in srgb, var(--accent) 88%, #000000);
       color: #ffffff;
     }
 
-    /* Main Container */
-    .main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 18px 20px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .error-banner {
-      padding: 10px 14px;
-      border-radius: 9px;
-      border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
-      background: color-mix(in srgb, var(--danger) 10%, var(--card));
-      color: var(--danger);
-      font-size: 12px;
-      display: none;
-    }
-
-    .error-banner.show { display: block; }
-
-    /* KPI Row */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 920px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 520px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      padding: 15px 16px;
-      min-width: 0;
-    }
-
-    .kpi-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .kpi-tag {
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: var(--fill);
-      color: var(--fg-2);
-    }
-
-    .kpi-value {
-      font-size: 24px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      margin-bottom: 6px;
-    }
-
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--fg-2);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .kpi-muted {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .delta-up { color: var(--warning); }
-    .delta-down { color: var(--success); }
-
-    .comp-bar {
-      height: 7px;
-      border-radius: 999px;
-      overflow: hidden;
-      background: var(--fill);
-      display: flex;
-      margin: 8px 0 6px;
-    }
-
-    .comp-seg { height: 100%; }
-
-    .comp-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 10px;
-      font-size: 11px;
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
       color: var(--muted);
     }
 
-    .dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      margin-right: 4px;
-      vertical-align: middle;
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: transparent;
+      color: var(--fg);
     }
 
-    /* Chart Card */
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .section-title {
-      font-size: 14px;
-      font-weight: 600;
-      margin: 0;
-    }
-
-    .section-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .chart-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .legend-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: var(--fg-2);
-    }
-
-    .legend-item {
+    .btn .btn-label {
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
 
-    .chart-scroll {
+    .btn.loading .btn-label {
+      visibility: hidden;
+    }
+
+    .btn .btn-spinner {
+      display: none;
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.75px solid currentColor;
+      border-top-color: transparent;
+      animation: agy-spin 0.7s linear infinite;
+    }
+
+    .btn.loading .btn-spinner {
+      display: inline-block;
+    }
+
+    @keyframes agy-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Main Workspace Container */
+    .workspace {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .workspace.is-ready {
+      animation: agy-settle 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes agy-settle {
+      from { opacity: 0.7; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .error-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--r-md);
+      border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+      background: color-mix(in srgb, var(--danger) 9%, var(--bg-panel));
+      color: var(--danger);
+      font-size: 12.5px;
+    }
+
+    .error-banner.show {
+      display: flex;
+    }
+
+    /* Primary Architectural Surface */
+    .plate {
+      background: var(--bg-panel);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       ZONE 1: UNIFIED OVERVIEW BAND (Asymmetric 3-column strip)
+       ============================================================ */
+    .overview-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.05fr);
+    }
+
+    .overview-cell {
+      padding: 18px 22px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
       position: relative;
+    }
+
+    .overview-cell + .overview-cell {
+      border-left: 1px solid var(--line);
+    }
+
+    .overview-cell.is-hero {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--accent) 4.5%, var(--bg-panel)) 0%,
+        var(--bg-panel) 58%
+      );
+    }
+
+    .cell-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cell-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--fg-2);
+    }
+
+    .cell-note {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .hero-figures {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    .hero-number {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      color: var(--fg);
+    }
+
+    .hero-secondary {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--fg-2);
+    }
+
+    .band-number {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.028em;
+      line-height: 1.12;
+      color: var(--fg);
+    }
+
+    .band-secondary {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg-2);
+    }
+
+    .delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .delta-badge.is-up {
+      background: color-mix(in srgb, var(--warning) 14%, transparent);
+      color: var(--warning);
+    }
+
+    .delta-badge.is-down {
+      background: color-mix(in srgb, var(--success) 13%, transparent);
+      color: var(--success);
+    }
+
+    .delta-badge.is-flat {
+      background: var(--bg-subtle);
+      color: var(--muted);
+    }
+
+    .metric-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .metric-pair {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .metric-pair strong {
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .savings-text {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Proportional composition bar */
+    .comp-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comp-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .comp-seg {
+      height: 100%;
+      min-width: 2px;
+      transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .comp-seg:first-child { border-radius: 999px 0 0 999px; }
+    .comp-seg:last-child { border-radius: 0 999px 999px 0; }
+    .comp-seg:only-child { border-radius: 999px; }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .comp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .comp-item-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .comp-item strong {
+      color: var(--fg-2);
+      font-weight: 500;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex: none;
+    }
+
+    .swatch-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    /* ============================================================
+       ZONE 2: TELEMETRY TIMELINE + DOCKED DAY INSPECTOR
+       ============================================================ */
+    .stage-top {
+      padding: 18px 22px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .stage-title-group {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 0;
+      color: var(--fg);
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Interactive Series Legend */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: var(--bg-well);
+      color: var(--fg-2);
+      font-size: 12px;
+      transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .legend-chip:hover {
+      background: var(--bg-subtle);
+      border-color: var(--line-strong);
+      color: var(--fg);
+    }
+
+    .legend-chip.is-pinned {
+      background: var(--accent-soft);
+      border-color: var(--accent-ring);
+      color: var(--fg);
+    }
+
+    .legend-chip.is-dim {
+      opacity: 0.38;
+    }
+
+    .legend-chip-val {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .legend-reset-hint {
+      font-size: 11.5px;
+      color: var(--accent);
+      background: none;
+      border: 0;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .legend-reset-hint:hover {
+      background: var(--accent-soft);
+    }
+
+    /* Main Timeline Chart */
+    .chart-frame {
+      position: relative;
+      padding: 4px 10px 6px;
+      border-radius: var(--r-md);
+      background: var(--bg-well);
+      border: 1px solid var(--line);
+    }
+
+    .chart-scroll {
       width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
@@ -379,474 +749,1095 @@
 
     .chart-svg {
       display: block;
-      height: 250px;
+      height: 248px;
     }
 
-    .bar-col { cursor: pointer; }
-    .bar-col:hover .bar-hit { fill: color-mix(in srgb, var(--fg) 5%, transparent); }
-    .bar-col.selected .bar-hit {
-      fill: color-mix(in srgb, var(--primary) 10%, transparent);
-      stroke: color-mix(in srgb, var(--primary) 55%, transparent);
-      stroke-width: 1;
+    .bar-col {
+      cursor: pointer;
     }
 
-    /* Floating Tooltip */
-    .tooltip {
-      position: fixed;
-      z-index: 50;
-      pointer-events: none;
-      display: none;
-      min-width: 210px;
-      max-width: 280px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-      font-size: 12px;
+    .bar-col .bar-band {
+      fill: transparent;
+      transition: fill 120ms ease;
     }
 
-    .tooltip.show { display: block; }
-    .tooltip-date { font-weight: 600; margin-bottom: 6px; }
-    .tooltip-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 2px 0;
-      color: var(--fg-2);
-    }
-    .tooltip-divider {
-      height: 1px;
-      background: var(--line);
-      margin: 6px 0;
+    .bar-col:hover .bar-band {
+      fill: color-mix(in srgb, var(--fg) 3.5%, transparent);
     }
 
-    /* Drill-down Section */
-    .drill-header {
+    .bar-col.selected .bar-band {
+      fill: color-mix(in srgb, var(--fg) 4.8%, transparent);
+    }
+
+    .bar-col.selected:hover .bar-band {
+      fill: color-mix(in srgb, var(--fg) 6.5%, transparent);
+    }
+
+    .bar-col .bar-stack {
+      transition: opacity 150ms ease;
+    }
+
+    .bar-col .bar-seg {
+      transition: opacity 150ms ease;
+    }
+
+    .chart-svg:has(.bar-col:hover) .bar-col:not(:hover):not(.selected) .bar-stack {
+      opacity: 0.45;
+    }
+
+    .chart-svg[data-hl-series] .bar-seg {
+      opacity: 0.14;
+    }
+
+    .chart-svg[data-hl-series="0"] .bar-seg[data-series="0"],
+    .chart-svg[data-hl-series="1"] .bar-seg[data-series="1"],
+    .chart-svg[data-hl-series="2"] .bar-seg[data-series="2"],
+    .chart-svg[data-hl-series="3"] .bar-seg[data-series="3"],
+    .chart-svg[data-hl-series="4"] .bar-seg[data-series="4"],
+    .chart-svg[data-hl-series="5"] .bar-seg[data-series="5"] {
+      opacity: 1;
+    }
+
+    /* Docked Day Inspector */
+    .inspector-dock {
+      border-top: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg-subtle) 32%, var(--bg-panel));
+    }
+
+    .inspector-bar {
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--line);
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+    }
+
+    .inspector-date-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-stepper {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .date-stepper button {
+      border: 0;
+      background: transparent;
+      color: var(--fg-2);
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .date-stepper button:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--fg);
+    }
+
+    .date-stepper button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .date-stepper-label {
+      padding: 0 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--fg);
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .today-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .inspector-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 22px;
+    }
+
+    .inspector-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .inspector-stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .inspector-stat-value {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--fg);
+      line-height: 1.25;
+    }
+
+    /* 24-Hour Rhythm Strip */
+    .hourly-band {
+      padding: 12px 22px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hourly-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hourly-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-2);
+    }
+
+    .hourly-summary {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .hourly-svg {
+      display: block;
+      width: 100%;
+      height: 76px;
+    }
+
+    .hour-col {
+      cursor: default;
+    }
+
+    .hour-col .hour-hit {
+      fill: transparent;
+      transition: fill 120ms ease;
+    }
+
+    .hour-col:hover .hour-hit {
+      fill: color-mix(in srgb, var(--accent) 9%, transparent);
+    }
+
+    .hour-col .hour-bar {
+      transition: opacity 120ms ease;
+    }
+
+    .hourly-svg:has(.hour-col:hover) .hour-col:not(:hover) .hour-bar {
+      opacity: 0.45;
+    }
+
+    /* Day Breakdown Columns (Models + Top Sessions) */
+    .inspector-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    }
+
+    .inspector-pane {
+      padding: 16px 22px 18px;
+      min-width: 0;
+    }
+
+    .inspector-pane + .inspector-pane {
+      border-left: 1px solid var(--line);
+    }
+
+    .pane-head {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
     }
 
-    .drill-title-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      background: var(--fill);
-      color: var(--fg-2);
-      border: 1px solid var(--line);
-    }
-
-    .pill-primary {
-      background: color-mix(in srgb, var(--primary) 14%, transparent);
-      color: var(--primary);
-      border-color: color-mix(in srgb, var(--primary) 30%, transparent);
-    }
-
-    .drill-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-      gap: 14px;
-    }
-
-    @media (max-width: 860px) {
-      .two-col { grid-template-columns: minmax(0, 1fr); }
-    }
-
-    .subcard {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px 14px;
-      background: color-mix(in srgb, var(--fill) 35%, var(--card));
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .subcard-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .subcard-title {
+    .pane-title {
       font-size: 13px;
       font-weight: 600;
+      color: var(--fg);
+      margin: 0;
     }
 
-    .list-stack {
+    .pane-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .rank-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-width: 0;
     }
 
-    .item-row {
-      padding-bottom: 9px;
+    .rank-row {
+      padding: 10px 0;
       border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       min-width: 0;
     }
 
-    .item-row:last-child {
+    .rank-row:first-child {
+      padding-top: 2px;
+    }
+
+    .rank-row:last-child {
       padding-bottom: 0;
       border-bottom: 0;
     }
 
-    .item-top {
+    .rank-top {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
+      gap: 10px;
       min-width: 0;
     }
 
-    .item-title-wrap {
+    .rank-title-wrap {
       display: flex;
-      align-items: baseline;
-      gap: 6px;
+      align-items: center;
+      gap: 7px;
       min-width: 0;
       flex: 1 1 auto;
     }
 
-    .item-name {
-      font-weight: 500;
+    .rank-name {
       font-size: 12.5px;
+      font-weight: 500;
+      color: var(--fg);
       min-width: 0;
-      flex: 1 1 auto;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .item-short-id {
-      flex: none;
-      color: var(--muted);
+    .rank-id {
       font-size: 11px;
-    }
-
-    .item-metrics {
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
+      color: var(--muted);
       flex: none;
     }
 
-    .progress-track {
+    .rank-metrics {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .rank-primary-val {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .rank-secondary-val {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .meter-track {
       height: 5px;
       border-radius: 999px;
-      background: var(--fill);
+      background: color-mix(in srgb, var(--fg) 7%, transparent);
       overflow: hidden;
-      margin: 4px 0;
     }
 
-    .progress-fill {
+    .meter-fill {
       height: 100%;
       border-radius: 999px;
-      background: var(--primary);
+      background: var(--accent);
     }
 
-    .item-sub {
-      font-size: 11px;
-      color: var(--muted);
+    .rank-sub {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
-    /* Table */
-    .table-wrap {
+    .tag-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      background: var(--bg-subtle);
+      color: var(--fg-2);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .chip-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-ring);
+    }
+
+    .chip-success {
+      background: color-mix(in srgb, var(--success) 12%, transparent);
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 26%, transparent);
+    }
+
+    /* ============================================================
+       ZONE 3: MODEL COST LEDGER TABLE
+       ============================================================ */
+    .ledger-head {
+      padding: 16px 22px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table-scroll {
       width: 100%;
       overflow-x: auto;
     }
 
-    table {
+    .ledger-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
+      font-size: 12.5px;
     }
 
-    th, td {
-      padding: 8px 8px;
+    .ledger-table th,
+    .ledger-table td {
+      padding: 10px 12px;
       text-align: right;
       border-bottom: 1px solid var(--line);
       white-space: nowrap;
     }
 
-    th:first-child, td:first-child {
+    .ledger-table th:first-child,
+    .ledger-table td:first-child {
       text-align: left;
+      padding-left: 22px;
     }
 
-    th {
-      font-size: 11px;
+    .ledger-table th:last-child,
+    .ledger-table td:last-child {
+      padding-right: 22px;
+    }
+
+    .ledger-table thead th {
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--muted);
+      background: var(--bg-well);
+      user-select: none;
     }
 
-    tr:last-child td { border-bottom: 0; }
-
-    .empty-state {
-      padding: 24px 12px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.45);
-      display: none;
+    .sort-btn {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
+      gap: 4px;
+      border: 0;
+      background: transparent;
+      padding: 2px 0;
+      color: inherit;
+      font: inherit;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .sort-btn:hover {
+      color: var(--fg);
+    }
 
-    .modal {
-      width: 100%;
-      max-width: 780px;
-      max-height: 86vh;
+    .sort-btn.is-active {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .ledger-table tbody tr {
+      transition: background-color 110ms ease;
+    }
+
+    .ledger-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .ledger-table tfoot td {
+      border-bottom: 0;
+      border-top: 1px solid var(--line-strong);
+      background: var(--bg-well);
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .model-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 165px;
+    }
+
+    .model-cell-info {
       display: flex;
       flex-direction: column;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-      overflow: hidden;
+      gap: 1px;
+      min-width: 0;
     }
 
-    .modal-head {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--line);
+    .model-cell-name {
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .model-cell-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .share-bar-cell {
+      width: 84px;
+    }
+
+    .share-inline {
       display: flex;
       align-items: center;
+      gap: 7px;
+      justify-content: flex-end;
+    }
+
+    .share-mini-track {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      flex: none;
+    }
+
+    .share-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .price-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--fg-2);
+      font-size: 11px;
+      font-weight: 500;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .price-trigger:hover {
+      border-color: var(--accent-ring);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .price-trigger.is-custom {
+      border-color: var(--accent-ring);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Empty & Loading States */
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .skeleton-line {
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(
+        90deg,
+        var(--bg-subtle) 0%,
+        color-mix(in srgb, var(--fg) 8%, var(--bg-subtle)) 50%,
+        var(--bg-subtle) 100%
+      );
+      background-size: 200% 100%;
+      animation: agy-shimmer 1.6s ease-in-out infinite;
+    }
+
+    @keyframes agy-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Floating Tooltip */
+    .tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      min-width: 224px;
+      max-width: 290px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-float);
+      font-size: 12px;
+      transition: opacity 90ms ease;
+    }
+
+    .tooltip.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .tooltip-title {
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 3px 0;
+      color: var(--fg-2);
+    }
+
+    .tooltip-row strong {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .tooltip-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tooltip-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 7px 0;
+    }
+
+    /* Pricing Slide-Over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(10, 14, 22, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(640px, 100vw);
+      height: 100%;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--line-strong);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      animation: agy-drawer-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes agy-drawer-in {
+      from { transform: translateX(24px); opacity: 0.7; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 2px;
+      color: var(--fg);
+    }
+
+    .drawer-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .drawer-toolbar {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-well);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--fg-2);
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pricing-card {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      background: var(--bg-well);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .pricing-card.is-highlighted {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 6%, var(--bg-panel));
+    }
+
+    .pricing-card-head {
+      display: flex;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .modal-body {
-      padding: 14px 18px 18px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .pricing-model-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
     }
 
-    .modal-note {
-      font-size: 12px;
+    .pricing-model-ids {
+      font-size: 11px;
       color: var(--muted);
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--fill);
+      margin-top: 2px;
+      word-break: break-all;
     }
 
-    .pricing-row {
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .pricing-row-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pricing-inputs {
+    .pricing-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
       gap: 8px;
       align-items: end;
     }
 
-    @media (max-width: 680px) {
-      .pricing-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
     .field-label {
       display: block;
       font-size: 11px;
       color: var(--muted);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .input {
       width: 100%;
-      height: 28px;
-      padding: 0 8px;
-      border-radius: 6px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 7px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--bg-panel);
+      color: var(--fg);
       font-size: 12px;
+      transition: border-color 120ms ease;
+    }
+
+    .input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .input[type="number"]::-webkit-outer-spin-button,
+    .input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .pricing-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Footer */
+    .foot-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .overview-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .overview-cell.is-hero {
+        grid-column: 1 / -1;
+        border-bottom: 1px solid var(--line);
+      }
+      .overview-cell:nth-child(2) {
+        border-left: 0;
+      }
+      .inspector-columns {
+        grid-template-columns: 1fr;
+      }
+      .inspector-pane + .inspector-pane {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .workspace {
+        padding: 14px 14px 36px;
+        gap: 14px;
+      }
+      .overview-band {
+        grid-template-columns: 1fr;
+      }
+      .overview-cell + .overview-cell {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+      .overview-cell,
+      .stage-top,
+      .inspector-bar,
+      .hourly-band,
+      .inspector-pane,
+      .ledger-head {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .ledger-table th:first-child,
+      .ledger-table td:first-child {
+        padding-left: 16px;
+      }
+      .ledger-table th:last-child,
+      .ledger-table td:last-child {
+        padding-right: 16px;
+      }
+      .pricing-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pricing-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
-  <header class="header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 3v18h18" />
-            <rect x="7" y="10" width="3" height="7" rx="1" />
-            <rect x="12" y="6" width="3" height="11" rx="1" />
-            <rect x="17" y="13" width="3" height="4" rx="1" />
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 256 256" fill="none">
+            <defs>
+              <linearGradient id="agyArch" x1="42" y1="150" x2="214" y2="106" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2563eb" />
+                <stop offset="50%" stop-color="#3186ff" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+              <linearGradient id="agyPulse" x1="90" y1="154" x2="166" y2="154" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0ea5e9" />
+                <stop offset="55%" stop-color="#14b8a6" />
+                <stop offset="100%" stop-color="#2dd4bf" />
+              </linearGradient>
+              <radialGradient id="agyNode" cx="195" cy="50" r="16" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7dd3fc" />
+                <stop offset="55%" stop-color="#3186ff" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </radialGradient>
+            </defs>
+            <path d="M 128 34 C 102 34 82 64 66 114 C 51 160 40 186 40 204 C 40 216 49 222 59 222 C 69 222 75 215 79 202 C 88 164 102 110 112 86 C 118 73 123 70 128 70 C 133 70 138 73 144 86 C 154 110 168 164 177 202 C 181 215 187 222 197 222 C 207 222 216 216 216 204 C 216 186 205 160 190 114 C 174 64 154 34 128 34 Z" fill="url(#agyArch)" />
+            <path d="M 92 156 L 106 156 L 118 124 L 134 180 L 147 142 L 156 156 L 166 156" stroke="url(#agyPulse)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="198" cy="54" r="12" fill="url(#agyNode)" />
           </svg>
         </div>
-        <div>
-          <div class="brand-title">AGY 每日用量</div>
-          <div class="brand-meta tabular" id="sync-meta">等待连接 MCP 数据源...</div>
+        <div class="brand-copy">
+          <h1 class="brand-title">AGY 每日用量</h1>
+          <div class="sync-status tabular" id="sync-meta">
+            <span class="live-dot" id="live-dot"></span>
+            <span id="sync-meta-text">正在连接本地统计源...</span>
+          </div>
         </div>
       </div>
 
-      <div class="header-actions">
+      <div class="topbar-controls">
         <div class="segmented" role="group" aria-label="时间范围" id="range-group">
           <button type="button" data-range="7d">7天</button>
           <button type="button" data-range="30d" class="active">30天</button>
           <button type="button" data-range="90d">90天</button>
           <button type="button" data-range="all">全部</button>
         </div>
-        <button type="button" class="btn" id="open-pricing-btn">费率设置</button>
-        <button type="button" class="btn" id="refresh-btn">刷新</button>
+        <button type="button" class="btn" id="open-pricing-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+          </svg>
+          <span>费率设置</span>
+        </button>
+        <button type="button" class="btn" id="refresh-btn" aria-label="刷新数据">
+          <span class="btn-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            <span>刷新</span>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="main">
-    <div class="error-banner" id="error-banner"></div>
+  <main class="workspace" id="workspace">
+    <div class="error-banner" id="error-banner" role="alert">
+      <span id="error-text"></span>
+      <button type="button" class="btn btn-sm btn-ghost" id="error-dismiss">关闭</button>
+    </div>
 
-    <!-- KPI Cards -->
-    <section class="kpi-grid" id="kpi-grid">
-      <div class="card"><div class="kpi-head">今日消耗</div><div class="kpi-value">--</div></div>
-      <div class="card"><div class="kpi-head">区间累计</div><div class="kpi-value">--</div></div>
-      <div class="card"><div class="kpi-head">估算费用</div><div class="kpi-value">--</div></div>
-      <div class="card"><div class="kpi-head">缓存命中率</div><div class="kpi-value">--</div></div>
-    </section>
-
-    <!-- Daily Trend Chart -->
-    <section class="card">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">每日消耗趋势</h2>
-          <div class="section-sub" id="chart-subtitle">按模型堆叠展示 · 点击任意柱状条可下钻查看当天模型统计与 Top 会话</div>
-        </div>
-        <div class="chart-controls">
-          <div class="segmented" role="group" aria-label="统计指标" id="metric-group">
-            <button type="button" data-metric="tokens" class="active">Token</button>
-            <button type="button" data-metric="cost">费用</button>
-          </div>
-        </div>
+    <!-- ZONE 1: Unified Overview Band -->
+    <section class="plate overview-band" id="overview-band" aria-label="核心用量概览">
+      <div class="overview-cell is-hero">
+        <div class="cell-header"><span class="cell-label">今日消耗</span></div>
+        <div class="skeleton-line" style="width:55%;height:30px;"></div>
+        <div class="skeleton-line" style="width:78%;"></div>
       </div>
-
-      <div class="legend-row" id="chart-legend"></div>
-
-      <div class="chart-scroll" id="chart-scroll">
-        <svg class="chart-svg" id="chart-svg" aria-label="每日消耗柱状图"></svg>
+      <div class="overview-cell">
+        <div class="cell-header"><span class="cell-label">区间累计</span></div>
+        <div class="skeleton-line" style="width:60%;height:26px;"></div>
+        <div class="skeleton-line" style="width:82%;"></div>
+      </div>
+      <div class="overview-cell">
+        <div class="cell-header"><span class="cell-label">缓存效率</span></div>
+        <div class="skeleton-line" style="width:45%;height:26px;"></div>
+        <div class="skeleton-line" style="width:90%;"></div>
       </div>
     </section>
 
-    <!-- Day Drill-down -->
-    <section class="card" id="drill-section">
-      <div class="drill-header">
-        <div class="drill-title-wrap">
-          <h2 class="section-title tabular" id="drill-date-title">--</h2>
-          <span class="pill pill-primary" id="drill-today-badge" style="display:none;">今天</span>
-        </div>
-        <div class="header-actions">
-          <button type="button" class="btn" id="prev-day-btn">← 前一天</button>
-          <button type="button" class="btn" id="next-day-btn">后一天 →</button>
-          <button type="button" class="btn" id="jump-today-btn">今天</button>
-        </div>
-      </div>
-
-      <div class="drill-pills tabular" id="drill-pills"></div>
-
-      <div class="two-col">
-        <div class="subcard">
-          <div class="subcard-head">
-            <span class="subcard-title">当天按模型汇总</span>
-            <span class="brand-meta tabular" id="day-models-count"></span>
+    <!-- ZONE 2: Telemetry Timeline + Docked Day Inspector -->
+    <section class="plate" aria-label="每日趋势与单日下钻">
+      <div class="stage-top">
+        <div class="stage-head">
+          <div class="stage-title-group">
+            <h2 class="section-title">每日消耗趋势</h2>
+            <span class="section-hint" id="chart-subtitle">按模型堆叠，虚线为活跃日均值，点击柱状条查看单日明细</span>
           </div>
-          <div class="list-stack" id="day-models-list"></div>
-        </div>
-
-        <div class="subcard">
-          <div class="subcard-head">
-            <span class="subcard-title">当天消耗 Top 会话（主+子合并）</span>
-            <div class="segmented" id="session-sort-group">
-              <button type="button" data-sort="tokens" class="active">按 Token</button>
-              <button type="button" data-sort="cost">按费用</button>
+          <div class="stage-controls">
+            <div class="segmented segmented-compact" role="group" aria-label="统计指标" id="metric-group">
+              <button type="button" data-metric="tokens" class="active">Token</button>
+              <button type="button" data-metric="cost">费用</button>
             </div>
           </div>
-          <div class="list-stack" id="day-sessions-list"></div>
+        </div>
+
+        <div class="legend-bar" id="chart-legend"></div>
+
+        <div class="chart-frame">
+          <div class="chart-scroll" id="chart-scroll">
+            <svg class="chart-svg" id="chart-svg" aria-label="每日消耗堆叠柱状图"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Docked Day Inspector -->
+      <div class="inspector-dock" id="drill-section">
+        <div class="inspector-bar">
+          <div class="inspector-date-nav">
+            <div class="date-stepper">
+              <button type="button" id="prev-day-btn" title="前一天 (左方向键)" aria-label="前一天">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <span class="date-stepper-label tabular">
+                <span id="drill-date-title">--</span>
+                <span class="today-chip" id="drill-today-badge" style="display:none;">今天</span>
+              </span>
+              <button type="button" id="next-day-btn" title="后一天 (右方向键)" aria-label="后一天">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+            <button type="button" class="btn btn-sm" id="jump-today-btn">回到今天</button>
+          </div>
+
+          <div class="inspector-kpis tabular" id="drill-kpis"></div>
+        </div>
+
+        <!-- 24-Hour Activity Rhythm Strip -->
+        <div class="hourly-band" id="hourly-band">
+          <div class="hourly-head">
+            <span class="hourly-title">24 小时活跃分布</span>
+            <span class="hourly-summary tabular" id="hourly-summary">等待单日数据...</span>
+          </div>
+          <svg class="hourly-svg" id="hourly-svg" aria-label="24小时消耗分布图"></svg>
+        </div>
+
+        <!-- Per-Day Model + Top Sessions Split -->
+        <div class="inspector-columns">
+          <div class="inspector-pane">
+            <div class="pane-head">
+              <h3 class="pane-title">当天模型占比</h3>
+              <span class="pane-meta tabular" id="day-models-count"></span>
+            </div>
+            <div class="rank-list" id="day-models-list"></div>
+          </div>
+
+          <div class="inspector-pane">
+            <div class="pane-head">
+              <h3 class="pane-title">高消耗会话（主与子会话合并）</h3>
+              <div class="segmented segmented-compact" role="group" aria-label="会话排序" id="session-sort-group">
+                <button type="button" data-sort="tokens" class="active">按 Token</button>
+                <button type="button" data-sort="cost">按费用</button>
+              </div>
+            </div>
+            <div class="rank-list" id="day-sessions-list"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Range Model Breakdown Table -->
-    <section class="card">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">区间模型明细</h2>
-          <div class="section-sub">估算费用优先采用自定义费率，其次自动同步 OpenRouter 公开价（USD / 1M tokens）</div>
+    <!-- ZONE 3: Model Cost Ledger -->
+    <section class="plate" aria-label="区间模型账单">
+      <div class="ledger-head">
+        <div class="stage-title-group">
+          <h2 class="section-title">区间模型账单</h2>
+          <span class="section-hint" id="ledger-subtitle">点击表头排序，点击费率标签可直接调整该模型单价</span>
         </div>
+        <button type="button" class="btn btn-sm" id="ledger-pricing-btn">管理全部费率</button>
       </div>
-      <div class="table-wrap" id="range-model-table"></div>
+      <div class="table-scroll" id="range-model-table"></div>
     </section>
+
+    <footer class="foot-note tabular" id="foot-note">
+      <span id="foot-left">本地增量扫描并按 30 分钟 UTC 桶缓存</span>
+      <span id="foot-right">费率优先采用自定义设置，其次同步 OpenRouter 公开价</span>
+    </footer>
   </main>
 
-  <div class="tooltip" id="chart-tooltip"></div>
+  <div class="tooltip" id="chart-tooltip" role="tooltip"></div>
 
-  <!-- Pricing Settings Modal -->
-  <div class="modal-backdrop" id="pricing-modal" role="dialog" aria-modal="true" aria-label="模型费率设置">
-    <div class="modal">
-      <div class="modal-head">
+  <!-- Slide-over Pricing Drawer -->
+  <div class="drawer-backdrop" id="pricing-modal" role="dialog" aria-modal="true" aria-label="模型费率设置">
+    <div class="drawer">
+      <div class="drawer-head">
         <div>
-          <div style="font-size:14px;font-weight:600;">模型费率设置</div>
-          <div class="brand-meta">单位：USD / 1M tokens · 更改将持久化保存并立即重算历史费用</div>
+          <h2 class="drawer-title">模型费率设置</h2>
+          <div class="drawer-sub">单位：USD / 1M tokens，保存后立即重算区间与单日费用</div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" class="btn" id="sync-openrouter-btn">从 OpenRouter 同步</button>
-          <button type="button" class="btn" id="close-pricing-btn">关闭</button>
-        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="close-pricing-btn" aria-label="关闭费率设置">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
       </div>
-      <div class="modal-body">
-        <div class="modal-note">
-          优先级：手动自定义 &gt; OpenRouter 实时公开价（免费免 Key，自动缓存 24h） &gt; 默认兜底价。
-          <div class="brand-meta tabular" id="openrouter-status" style="margin-top:4px;">OpenRouter 状态等待同步...</div>
+
+      <div class="drawer-toolbar">
+        <div class="drawer-status-row">
+          <span class="tabular" id="openrouter-status">OpenRouter 状态等待同步...</span>
+          <button type="button" class="btn btn-sm" id="sync-openrouter-btn">同步 OpenRouter</button>
         </div>
-        <div id="pricing-list" class="list-stack"></div>
+        <input class="input" type="search" id="pricing-search" placeholder="按模型名或 OpenRouter ID 筛选..." autocomplete="off" />
+      </div>
+
+      <div class="drawer-body">
+        <div id="pricing-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
     </div>
   </div>
@@ -862,16 +1853,28 @@
         'var(--model-6)',
       ];
 
+      const RANGE_LABELS = {
+        '7d': '近 7 天',
+        '30d': '近 30 天',
+        '90d': '近 90 天',
+        'all': '全部历史',
+      };
+
       const state = {
         overview: null,
         dayDetail: null,
         range: '30d',
         metric: 'tokens',
+        pinnedSeries: null, // number | null
         sessionSort: 'tokens',
+        tableSortKey: 'totalTokens',
+        tableSortDir: 'desc',
         selectedDate: '',
         hostTimeZone: '',
-        chartHoveredIdx: -1,
+        pricingFilter: '',
+        highlightedPricingKey: '',
         busy: false,
+        hasRenderedOnce: false,
       };
 
       let nextRpcId = 100;
@@ -880,13 +1883,19 @@
       let pricingPollTimer = null;
       let pricingPollAttempts = 0;
       let autoRefreshInflight = false;
+      let overviewRequestSeq = 0;
+      let overviewInflight = 0;
       let lastRefreshAtMs = 0;
       let wasHidden = false;
 
       const el = {
-        syncMeta: document.getElementById('sync-meta'),
+        workspace: document.getElementById('workspace'),
+        liveDot: document.getElementById('live-dot'),
+        syncMetaText: document.getElementById('sync-meta-text'),
         errorBanner: document.getElementById('error-banner'),
-        kpiGrid: document.getElementById('kpi-grid'),
+        errorText: document.getElementById('error-text'),
+        errorDismiss: document.getElementById('error-dismiss'),
+        overviewBand: document.getElementById('overview-band'),
         chartSubtitle: document.getElementById('chart-subtitle'),
         chartLegend: document.getElementById('chart-legend'),
         chartScroll: document.getElementById('chart-scroll'),
@@ -894,13 +1903,20 @@
         chartTooltip: document.getElementById('chart-tooltip'),
         drillDateTitle: document.getElementById('drill-date-title'),
         drillTodayBadge: document.getElementById('drill-today-badge'),
-        drillPills: document.getElementById('drill-pills'),
+        drillKpis: document.getElementById('drill-kpis'),
+        hourlyBand: document.getElementById('hourly-band'),
+        hourlySummary: document.getElementById('hourly-summary'),
+        hourlySvg: document.getElementById('hourly-svg'),
         dayModelsCount: document.getElementById('day-models-count'),
         dayModelsList: document.getElementById('day-models-list'),
         daySessionsList: document.getElementById('day-sessions-list'),
         rangeModelTable: document.getElementById('range-model-table'),
+        ledgerSubtitle: document.getElementById('ledger-subtitle'),
+        footLeft: document.getElementById('foot-left'),
+        footRight: document.getElementById('foot-right'),
         pricingModal: document.getElementById('pricing-modal'),
         pricingList: document.getElementById('pricing-list'),
+        pricingSearch: document.getElementById('pricing-search'),
         openrouterStatus: document.getElementById('openrouter-status'),
         syncOpenrouterBtn: document.getElementById('sync-openrouter-btn'),
         refreshBtn: document.getElementById('refresh-btn'),
@@ -952,20 +1968,30 @@
         return d.toLocaleTimeString('zh-CN', { hour12: false });
       }
 
+      function fmtWeekday(dateStr) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+        const parts = dateStr.split('-').map(Number);
+        const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        const names = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        return names[dt.getUTCDay()] || '';
+      }
+
       function showError(msg) {
         if (!msg) {
-          el.errorBanner.textContent = '';
+          el.errorText.textContent = '';
           el.errorBanner.classList.remove('show');
           return;
         }
-        el.errorBanner.textContent = msg;
+        el.errorText.textContent = msg;
         el.errorBanner.classList.add('show');
       }
 
       function setBusy(flag) {
         state.busy = flag;
         el.refreshBtn.disabled = flag;
-        el.refreshBtn.textContent = flag ? '同步中...' : '刷新';
+        el.refreshBtn.classList.toggle('loading', flag);
+        el.refreshBtn.setAttribute('aria-busy', flag ? 'true' : 'false');
+        el.liveDot.classList.toggle('is-busy', flag);
       }
 
       function postRpc(payload) {
@@ -978,7 +2004,7 @@
           const timer = window.setTimeout(() => {
             if (pendingRpc.has(id)) {
               pendingRpc.delete(id);
-              reject(new Error('工具调用超时: ' + name));
+              reject(new Error('工具调用超时：' + name));
             }
           }, 20000);
           pendingRpc.set(id, { resolve, reject, timer });
@@ -1034,6 +2060,10 @@
           }
         }
         lastRefreshAtMs = Date.now();
+        if (!state.hasRenderedOnce) {
+          state.hasRenderedOnce = true;
+          el.workspace.classList.add('is-ready');
+        }
         renderAll();
 
         const ps = bundle.overview && bundle.overview.pricingStatus;
@@ -1063,7 +2093,7 @@
       }
 
       async function triggerQuietRefresh(minIntervalMs = 2500) {
-        if (!state.overview || state.busy || autoRefreshInflight || !isViewVisible()) {
+        if (!state.overview || state.busy || overviewInflight > 0 || autoRefreshInflight || !isViewVisible()) {
           return;
         }
         if (Date.now() - lastRefreshAtMs < minIntervalMs) {
@@ -1084,10 +2114,15 @@
       async function reloadOverview(opts) {
         const forceRefresh = Boolean(opts && opts.forceRefresh);
         const quiet = Boolean(opts && opts.quiet);
+        const showBusy = opts && opts.showBusy !== undefined ? Boolean(opts.showBusy) : !quiet;
         const range = (opts && opts.range) || state.range;
         const selectedDate = (opts && opts.selectedDate !== undefined) ? opts.selectedDate : state.selectedDate;
-        if (!quiet) {
+        const reqSeq = ++overviewRequestSeq;
+        overviewInflight += 1;
+        if (showBusy) {
           setBusy(true);
+        }
+        if (!quiet) {
           showError('');
         }
         try {
@@ -1097,15 +2132,19 @@
             forceRefresh,
             selectedDate: selectedDate || undefined,
           });
+          if (reqSeq !== overviewRequestSeq) {
+            return;
+          }
           if (res && res.structuredContent) {
             applyBundle(res.structuredContent);
           }
         } catch (err) {
-          if (!quiet) {
+          if (!quiet && reqSeq === overviewRequestSeq) {
             showError(err instanceof Error ? err.message : String(err));
           }
         } finally {
-          if (!quiet) {
+          overviewInflight = Math.max(0, overviewInflight - 1);
+          if (showBusy) {
             setBusy(false);
           }
         }
@@ -1134,8 +2173,18 @@
         const ov = state.overview;
         if (!ov) return;
         const st = ov.stats || {};
-        const archText = st.archivedConversations > 0 ? ` · ${st.archivedConversations} 个已归档缓存` : '';
-        el.syncMeta.textContent = `已扫描 ${st.scannedConversations || 0} 个会话${archText} · 时区 ${ov.timeZone || 'Local'} · 自动同步 · 同步于 ${fmtTime(ov.syncedAt)}`;
+        el.syncMetaText.textContent = `自动同步于 ${fmtTime(ov.syncedAt)}（${ov.timeZone || 'Local'}）`;
+        const archPart = st.archivedConversations > 0 ? `，含 ${st.archivedConversations} 个已归档缓存` : '';
+        el.footLeft.textContent = `已索引 ${st.scannedConversations || 0} 个会话${archPart}`;
+
+        const ps = ov.pricingStatus || {};
+        if (ps.modelCount > 0) {
+          el.footRight.textContent = `费率来源：自定义优先，OpenRouter 已同步 ${ps.modelCount} 个模型`;
+        } else if (ps.syncing) {
+          el.footRight.textContent = '正在后台同步 OpenRouter 公开费率...';
+        } else {
+          el.footRight.textContent = '费率来源：自定义与默认兜底价（可在费率设置中手动同步）';
+        }
 
         document.querySelectorAll('#range-group button').forEach((btn) => {
           btn.classList.toggle('active', btn.getAttribute('data-range') === state.range);
@@ -1148,92 +2197,103 @@
         });
       }
 
-      function renderKpis() {
+      function renderOverviewBand() {
         const ov = state.overview;
         if (!ov) return;
         const t = ov.today;
         const rt = ov.rangeTotals;
+        const rangeTitle = RANGE_LABELS[ov.range] || '区间';
 
-        let vsYestHtml = '昨日暂无数据';
+        let deltaBadge = '<span class="delta-badge is-flat">昨日无记录</span>';
         if (t.yesterdayTokens > 0) {
           const diffPct = ((t.totalTokens - t.yesterdayTokens) / t.yesterdayTokens) * 100;
-          const cls = diffPct > 0 ? 'delta-up' : 'delta-down';
+          const cls = diffPct > 5 ? 'is-up' : diffPct < -5 ? 'is-down' : 'is-flat';
           const sign = diffPct > 0 ? '+' : '';
-          vsYestHtml = `<span class="${cls}">较昨日 ${sign}${diffPct.toFixed(0)}%</span>`;
+          deltaBadge = `<span class="delta-badge ${cls}">较昨日 ${sign}${diffPct.toFixed(0)}%</span>`;
         } else if (t.totalTokens > 0) {
-          vsYestHtml = '<span class="delta-up">昨日 0</span>';
+          deltaBadge = '<span class="delta-badge is-up">昨日为 0</span>';
         }
 
-        const avg7Text = t.avg7dTokens > 0 ? `7日活跃均 ${fmtTok(t.avg7dTokens)}` : '7日均值 --';
+        const avg7Part = t.avg7dTokens > 0
+          ? `<span class="metric-pair"><span>7日活跃均</span><strong>${fmtTok(t.avg7dTokens)}</strong></span>`
+          : '';
+
+        const thinkPart = rt.thinkingTokens > 0 && rt.outputTokens > 0
+          ? `<span class="metric-pair" title="思考 Token 占总输出比例"><span>思考</span><strong>${Math.round((rt.thinkingTokens / rt.outputTokens) * 100)}%</strong></span>`
+          : '';
 
         const compTotal = rt.totalTokens > 0 ? rt.totalTokens : 1;
-        const pIn = (rt.inputTokens / compTotal) * 100;
-        const pCw = (rt.cacheWriteTokens / compTotal) * 100;
-        const pCr = (rt.cacheReadTokens / compTotal) * 100;
-        const pOut = (rt.outputTokens / compTotal) * 100;
+        const segs = [
+          { label: '缓存读', val: rt.cacheReadTokens, pct: (rt.cacheReadTokens / compTotal) * 100, color: 'var(--tok-cr)' },
+          { label: '缓存写', val: rt.cacheWriteTokens, pct: (rt.cacheWriteTokens / compTotal) * 100, color: 'var(--tok-cw)' },
+          { label: '新增入', val: rt.inputTokens, pct: (rt.inputTokens / compTotal) * 100, color: 'var(--tok-in)' },
+          { label: '生成出', val: rt.outputTokens, pct: (rt.outputTokens / compTotal) * 100, color: 'var(--tok-out)' },
+        ];
 
-        el.kpiGrid.innerHTML = `
-          <div class="card">
-            <div class="kpi-head">
-              <span>今日消耗</span>
-              <span class="kpi-tag tabular">${esc(t.date)}</span>
+        const barHtml = segs
+          .filter((s) => s.val > 0)
+          .map((s) => `<div class="comp-seg" style="width:${Math.max(1.2, s.pct).toFixed(2)}%;background:${s.color}" title="${s.label} ${fmtExact(s.val)} (${fmtPct(s.pct)})"></div>`)
+          .join('');
+
+        const legendGridHtml = segs
+          .map((s) => `
+            <div class="comp-item">
+              <span class="comp-item-label"><i class="swatch" style="background:${s.color}"></i>${s.label}</span>
+              <strong>${fmtTok(s.val)}</strong>
             </div>
-            <div class="kpi-value tabular">${fmtTok(t.totalTokens)}</div>
-            <div class="kpi-sub tabular">
-              <span>约 ${fmtUsd(t.estimatedCostUsd)}</span>
-              <span>·</span>
-              ${vsYestHtml}
+          `)
+          .join('');
+
+        el.overviewBand.innerHTML = `
+          <div class="overview-cell is-hero">
+            <div class="cell-header">
+              <span class="cell-label">今日消耗</span>
+              <span class="cell-note tabular">${esc(t.date)} ${fmtWeekday(t.date)}</span>
             </div>
-            <div class="kpi-muted tabular">${t.requestCount} 次请求 · 命中率 ${fmtPct(t.cacheHitRate)} · ${avg7Text}</div>
+            <div>
+              <div class="hero-figures tabular">
+                <span class="hero-number" title="${fmtExact(t.totalTokens)} tokens">${fmtTok(t.totalTokens)}</span>
+                <span class="hero-secondary">${fmtUsd(t.estimatedCostUsd)}</span>
+                ${deltaBadge}
+              </div>
+            </div>
+            <div class="metric-strip tabular">
+              <span class="metric-pair"><span>请求</span><strong>${fmtExact(t.requestCount)}</strong></span>
+              <span class="metric-pair"><span>命中率</span><strong>${fmtPct(t.cacheHitRate)}</strong></span>
+              <span class="metric-pair"><span>今日省</span><strong class="savings-text">${fmtUsd(t.cacheSavingsUsd)}</strong></span>
+              ${avg7Part}
+            </div>
           </div>
 
-          <div class="card">
-            <div class="kpi-head">
-              <span>区间累计</span>
-              <span class="kpi-tag tabular">${rt.activeDays}/${rt.totalDays} 活跃天</span>
+          <div class="overview-cell">
+            <div class="cell-header">
+              <span class="cell-label">${esc(rangeTitle)}累计</span>
+              <span class="cell-note tabular">${rt.activeDays} / ${rt.totalDays} 活跃天</span>
             </div>
-            <div class="kpi-value tabular">${fmtTok(rt.totalTokens)}</div>
-            <div class="kpi-sub tabular">
-              <span>活跃日均 ${fmtTok(rt.dailyAvgTokens)}</span>
+            <div class="hero-figures tabular">
+              <span class="band-number" title="${fmtExact(rt.totalTokens)} tokens">${fmtTok(rt.totalTokens)}</span>
+              <span class="band-secondary">${fmtUsd(rt.estimatedCostUsd)}</span>
             </div>
-            <div class="kpi-muted tabular">总请求 ${fmtExact(rt.requestCount)} 次 · 输出 ${fmtTok(rt.outputTokens)}</div>
+            <div class="metric-strip tabular">
+              <span class="metric-pair" title="按活跃天数计算的日均 Token"><span>日均</span><strong>${fmtTok(rt.dailyAvgTokens)}</strong></span>
+              <span class="metric-pair"><span>请求</span><strong>${fmtExact(rt.requestCount)}</strong></span>
+              <span class="metric-pair"><span>输出</span><strong>${fmtTok(rt.outputTokens)}</strong></span>
+              ${thinkPart}
+            </div>
           </div>
 
-          <div class="card">
-            <div class="kpi-head">
-              <span>估算费用</span>
-              <span class="kpi-tag">${
-                ov.pricingStatus && ov.pricingStatus.modelCount > 0
-                  ? 'OpenRouter 实时价'
-                  : ov.pricingStatus && ov.pricingStatus.syncing
-                    ? '同步费率中'
-                    : '费率估算'
-              }</span>
+          <div class="overview-cell">
+            <div class="cell-header">
+              <span class="cell-label">缓存效率与 Token 构成</span>
+              <span class="cell-note tabular">累计省 <strong class="savings-text">${fmtUsd(rt.cacheSavingsUsd)}</strong></span>
             </div>
-            <div class="kpi-value tabular">${fmtUsd(rt.estimatedCostUsd)}</div>
-            <div class="kpi-sub tabular">
-              <span class="delta-down">缓存节省约 ${fmtUsd(rt.cacheSavingsUsd)}</span>
+            <div class="hero-figures tabular">
+              <span class="band-number">${fmtPct(rt.cacheHitRate)}</span>
+              <span class="cell-note">区间缓存命中率</span>
             </div>
-            <div class="kpi-muted tabular">今日省 ${fmtUsd(t.cacheSavingsUsd)} · 可在费率设置调整</div>
-          </div>
-
-          <div class="card">
-            <div class="kpi-head">
-              <span>缓存命中率</span>
-              <span class="kpi-tag">区间汇总</span>
-            </div>
-            <div class="kpi-value tabular">${fmtPct(rt.cacheHitRate)}</div>
-            <div class="comp-bar" title="非缓存输入 / 缓存写 / 缓存读 / 输出">
-              <div class="comp-seg" style="width:${pIn.toFixed(2)}%;background:var(--tok-input)"></div>
-              <div class="comp-seg" style="width:${pCw.toFixed(2)}%;background:var(--tok-cw)"></div>
-              <div class="comp-seg" style="width:${pCr.toFixed(2)}%;background:var(--tok-cr)"></div>
-              <div class="comp-seg" style="width:${pOut.toFixed(2)}%;background:var(--tok-out)"></div>
-            </div>
-            <div class="comp-legend tabular">
-              <span><i class="dot" style="background:var(--tok-input)"></i>输入 ${fmtTok(rt.inputTokens)}</span>
-              <span><i class="dot" style="background:var(--tok-cw)"></i>写 ${fmtTok(rt.cacheWriteTokens)}</span>
-              <span><i class="dot" style="background:var(--tok-cr)"></i>读 ${fmtTok(rt.cacheReadTokens)}</span>
-              <span><i class="dot" style="background:var(--tok-out)"></i>出 ${fmtTok(rt.outputTokens)}</span>
+            <div class="comp-stack">
+              <div class="comp-bar" aria-label="Token 构成比例">${barHtml}</div>
+              <div class="comp-grid tabular">${legendGridHtml}</div>
             </div>
           </div>
         `;
@@ -1249,15 +2309,43 @@
         return map;
       }
 
+      function computeNiceScale(maxVal, tickCount = 4) {
+        if (!Number.isFinite(maxVal) || maxVal <= 0) {
+          return { yMax: 1, ticks: [0, 0.25, 0.5, 0.75, 1] };
+        }
+        const rawStep = (maxVal * 1.1) / tickCount;
+        const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const norm = rawStep / pow;
+        const mults = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10];
+        const mult = mults.find((m) => m >= norm) || 10;
+        const step = mult * pow;
+        const ticks = Array.from({ length: tickCount + 1 }, (_, i) => i * step);
+        return { yMax: step * tickCount, ticks };
+      }
+
+      function fmtAxisVal(val) {
+        if (state.metric === 'tokens') {
+          if (val <= 0) return '0';
+          return fmtTok(val)
+            .replace(/\.0+(?=[KMB]$)/, '')
+            .replace(/(\.\d*?)0+(?=[KMB]$)/, '$1');
+        }
+        if (val <= 0) return '$0';
+        if (val >= 10) return '$' + Math.round(val).toLocaleString('en-US');
+        if (val >= 1) return '$' + Number(val.toFixed(1));
+        return fmtUsd(val);
+      }
+
       function buildSeriesForChart(ov) {
         const colorMap = getModelColorMap(ov);
-        const seriesNames = [...(ov.topModels || [])];
+        const top = ov.topModels || [];
+        const seriesNames = [...top];
         const hasOther = (ov.daily || []).some((d) =>
           (d.byModel || []).some((m) => m.modelDisplayName === '其他模型')
         );
         if (hasOther) seriesNames.push('其他模型');
 
-        return seriesNames.map((name) => {
+        const rawSeries = seriesNames.map((name, idx) => {
           let total = 0;
           for (const d of ov.daily || []) {
             const hit = (d.byModel || []).find((m) => m.modelDisplayName === name);
@@ -1265,13 +2353,15 @@
               total += state.metric === 'tokens' ? hit.totalTokens : hit.estimatedCostUsd;
             }
           }
+          const fallbackColor = name === '其他模型' ? MODEL_COLORS[5] : MODEL_COLORS[idx % 5];
           return {
             key: name,
             label: name,
-            color: colorMap.get(name) || MODEL_COLORS[5],
+            color: colorMap.get(name) || fallbackColor,
             total,
           };
-        });
+        }).filter((s) => state.metric === 'cost' || s.total > 0);
+        return rawSeries.map((s, seriesIdx) => ({ ...s, seriesIdx }));
       }
 
       function getDaySegments(day, seriesList) {
@@ -1280,10 +2370,29 @@
           const hit = (day.byModel || []).find((m) => m.modelDisplayName === s.key);
           const val = hit ? Number(state.metric === 'tokens' ? hit.totalTokens : hit.estimatedCostUsd) : 0;
           if (val > 0) {
-            segs.push({ label: s.label, color: s.color, value: val });
+            segs.push({
+              label: s.label,
+              color: s.color,
+              seriesIdx: s.seriesIdx,
+              value: val,
+            });
           }
         }
         return segs;
+      }
+
+      function syncSeriesHighlight(hoverIdx) {
+        const target = hoverIdx !== null && hoverIdx !== undefined ? hoverIdx : state.pinnedSeries;
+        if (target === null || target === undefined) {
+          el.chartSvg.removeAttribute('data-hl-series');
+        } else {
+          el.chartSvg.setAttribute('data-hl-series', String(target));
+        }
+        el.chartLegend.querySelectorAll('.legend-chip[data-series]').forEach((node) => {
+          const idx = Number(node.getAttribute('data-series'));
+          node.classList.toggle('is-pinned', state.pinnedSeries === idx);
+          node.classList.toggle('is-dim', target !== null && target !== undefined && idx !== target);
+        });
       }
 
       function renderChart() {
@@ -1292,100 +2401,174 @@
         const daily = ov.daily || [];
         const seriesList = buildSeriesForChart(ov);
 
-        el.chartSubtitle.textContent =
-          '按模型堆叠展示 · 点击任意柱状条可下钻查看当天模型统计与 Top 会话';
+        if (state.pinnedSeries !== null && !seriesList.some((s) => s.seriesIdx === state.pinnedSeries)) {
+          state.pinnedSeries = null;
+        }
+
+        el.chartSubtitle.textContent = '按模型堆叠，虚线为活跃日均值，点击柱状条查看单日明细';
+
+        const resetBtnHtml = state.pinnedSeries !== null
+          ? '<button type="button" class="legend-reset-hint" data-action="clear-pin">显示全部</button>'
+          : '';
 
         el.chartLegend.innerHTML = seriesList
           .map(
             (s) => `
-            <span class="legend-item tabular">
-              <i class="dot" style="background:${s.color}"></i>
+            <button type="button" class="legend-chip tabular ${state.pinnedSeries === s.seriesIdx ? 'is-pinned' : ''}" data-series="${s.seriesIdx}" aria-pressed="${state.pinnedSeries === s.seriesIdx ? 'true' : 'false'}">
+              <i class="swatch" style="background:${s.color}"></i>
               <span>${esc(s.label)}</span>
-              <span style="color:var(--muted)">(${state.metric === 'tokens' ? fmtTok(s.total) : fmtUsd(s.total)})</span>
-            </span>`
+              <span class="legend-chip-val">${state.metric === 'tokens' ? fmtTok(s.total) : fmtUsd(s.total)}</span>
+            </button>`
           )
-          .join('');
+          .join('') + resetBtnHtml;
 
         if (daily.length === 0) {
           el.chartSvg.innerHTML = '';
           return;
         }
 
-        const containerWidth = Math.max(540, el.chartScroll.clientWidth || 760);
-        const padLeft = 56;
-        const padRight = 16;
+        const containerWidth = Math.max(520, el.chartScroll.clientWidth || 780);
+        const padLeft = 52;
+        const padRight = 72;
         const padTop = 18;
-        const padBottom = 30;
-        const height = 250;
+        const padBottom = 34;
+        const height = 248;
         const plotHeight = height - padTop - padBottom;
+        const baseY = padTop + plotHeight;
 
-        const minSlotW = daily.length > 60 ? 14 : 18;
+        const minSlotW = daily.length > 60 ? 16 : 24;
         const naturalWidth = Math.max(containerWidth, padLeft + padRight + daily.length * minSlotW);
         const plotWidth = naturalWidth - padLeft - padRight;
         const slotW = plotWidth / daily.length;
-        const barW = Math.max(5, Math.min(28, slotW * 0.66));
+        const barW = Math.max(8, Math.min(daily.length <= 10 ? 30 : 20, slotW * 0.44));
 
-        const maxVal = daily.reduce((mx, d) => {
-          const v = state.metric === 'tokens' ? Number(d.totalTokens || 0) : Number(d.estimatedCostUsd || 0);
-          return v > mx ? v : mx;
-        }, 0);
-        const yMax = maxVal > 0 ? maxVal * 1.12 : 1;
+        const dayValues = daily.map((d) =>
+          state.metric === 'tokens' ? Number(d.totalTokens || 0) : Number(d.estimatedCostUsd || 0)
+        );
+        const maxVal = dayValues.reduce((mx, v) => (v > mx ? v : mx), 0);
+        const activeVals = dayValues.filter((v) => v > 0);
+        const avgVal = activeVals.length > 0
+          ? activeVals.reduce((a, b) => a + b, 0) / activeVals.length
+          : 0;
 
-        const yTicks = [0, 0.25, 0.5, 0.75, 1];
-        const parts = [];
+        const scale = computeNiceScale(maxVal, 4);
+        const yMax = scale.yMax;
 
-        for (const frac of yTicks) {
-          const y = padTop + plotHeight * (1 - frac);
-          const tickVal = yMax * frac;
-          const label = state.metric === 'tokens' ? fmtTok(tickVal) : fmtUsd(tickVal);
-          parts.push(
-            `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${(naturalWidth - padRight).toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1" />`
+        const defsParts = [];
+        const gridParts = [];
+        scale.ticks.forEach((tickVal, i) => {
+          const frac = yMax > 0 ? tickVal / yMax : 0;
+          const y = baseY - plotHeight * frac;
+          const label = fmtAxisVal(tickVal);
+          if (i === 0) {
+            gridParts.push(
+              `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${(naturalWidth - padRight).toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line-strong)" stroke-width="1" />`
+            );
+          } else {
+            gridParts.push(
+              `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${(naturalWidth - padRight).toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1" />`
+            );
+          }
+          gridParts.push(
+            `<text x="${padLeft - 9}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10.5" class="tabular">${esc(label)}</text>`
           );
-          parts.push(
-            `<text x="${padLeft - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10.5" class="tabular">${esc(label)}</text>`
-          );
+        });
+
+        // Active-day average reference guide
+        let avgOverlayHtml = '';
+        if (avgVal > 0 && yMax > 0) {
+          const avgY = baseY - (avgVal / yMax) * plotHeight;
+          if (avgY >= padTop + 4 && avgY <= baseY - 6) {
+            avgOverlayHtml = `
+              <g pointer-events="none">
+                <line x1="${padLeft}" y1="${avgY.toFixed(1)}" x2="${(naturalWidth - padRight).toFixed(1)}" y2="${avgY.toFixed(1)}" stroke="var(--fg)" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 4" />
+                <text x="${(naturalWidth - padRight + 8).toFixed(1)}" y="${(avgY + 3.5).toFixed(1)}" text-anchor="start" fill="var(--fg-2)" font-size="10.5" font-weight="500" class="tabular">均 ${esc(fmtAxisVal(avgVal))}</text>
+              </g>
+            `;
+          }
         }
 
         const labelStep = Math.max(1, Math.ceil(daily.length / 10));
+        const selectedIdx = daily.findIndex((d) => d.date === state.selectedDate);
+        const selectedCx = selectedIdx >= 0 ? padLeft + selectedIdx * slotW + slotW / 2 : -1;
+        const barParts = [];
 
         daily.forEach((day, idx) => {
           const slotX = padLeft + idx * slotW;
+          const cx = slotX + slotW / 2;
           const barX = slotX + (slotW - barW) / 2;
           const isSelected = day.date === state.selectedDate;
+          const isToday = day.date === ov.todayDate;
 
           const segs = getDaySegments(day, seriesList);
-          let curY = padTop + plotHeight;
-          const rects = [];
+          let stackHtml = '';
 
-          for (const seg of segs) {
-            const segH = (seg.value / yMax) * plotHeight;
-            if (segH <= 0) continue;
-            const drawH = Math.max(1.5, segH);
-            curY -= drawH;
-            rects.push(
-              `<rect x="${barX.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${drawH.toFixed(1)}" fill="${seg.color}" rx="1.5" />`
+          if (segs.length > 0) {
+            const rawTotalH = segs.reduce((sum, s) => sum + (s.value / yMax) * plotHeight, 0);
+            const gap = segs.length > 1 ? (rawTotalH >= 14 ? 1.5 : 0.75) : 0;
+            const minSegH = segs.length === 1 ? 3 : 2;
+            let heights = segs.map((s) => Math.max(minSegH, (s.value / yMax) * plotHeight));
+            const totalGapH = gap * Math.max(0, segs.length - 1);
+            const availH = Math.max(1, plotHeight - totalGapH);
+            const sumH = heights.reduce((a, b) => a + b, 0);
+            if (sumH > availH) {
+              const shrink = availH / sumH;
+              heights = heights.map((h) => h * shrink);
+            }
+            const totalBarH = Math.min(plotHeight, heights.reduce((a, b) => a + b, 0) + totalGapH);
+            const barTopY = baseY - totalBarH;
+            const radius = Math.min(3.5, barW * 0.28, totalBarH * 0.5);
+
+            defsParts.push(
+              `<clipPath id="bar-clip-${idx}"><rect x="${barX.toFixed(1)}" y="${barTopY.toFixed(1)}" width="${barW.toFixed(1)}" height="${(totalBarH + 4).toFixed(1)}" rx="${radius.toFixed(1)}" /></clipPath>`
             );
+
+            const rects = [];
+            let curBottom = baseY;
+            segs.forEach((seg, sIdx) => {
+              const h = heights[sIdx];
+              const y = curBottom - h;
+              rects.push(
+                `<rect class="bar-seg" data-series="${seg.seriesIdx}" x="${barX.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${seg.color}" />`
+              );
+              curBottom = y - gap;
+            });
+
+            stackHtml = `<g class="bar-stack" clip-path="url(#bar-clip-${idx})">${rects.join('')}</g>`;
+          } else {
+            // Subtle baseline tick for zero-usage days so rhythm stays readable
+            stackHtml = `<rect x="${barX.toFixed(1)}" y="${(baseY - 2).toFixed(1)}" width="${barW.toFixed(1)}" height="2" rx="1" fill="var(--line-strong)" />`;
           }
 
-          if (isSelected) {
-            const cx = slotX + slotW / 2;
-            parts.push(
-              `<polygon points="${(cx - 4).toFixed(1)},6 ${(cx + 4).toFixed(1)},6 ${cx.toFixed(1)},12" fill="var(--primary)" />`
-            );
-          }
-
-          const showXLabel =
+          const isRegularTick =
             idx === 0 ||
             idx === daily.length - 1 ||
             (idx % labelStep === 0 && daily.length - 1 - idx >= Math.ceil(labelStep * 0.5));
-          const xText = showXLabel
-            ? `<text x="${(slotX + slotW / 2).toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="${isSelected ? 'var(--primary)' : 'var(--muted)'}" font-weight="${isSelected ? '600' : '400'}" font-size="10.5" class="tabular">${esc(day.date.slice(5))}</text>`
+          const collidesWithSelected = !isSelected && selectedCx >= 0 && Math.abs(cx - selectedCx) < 44;
+          const showXLabel = isSelected || (isRegularTick && !collidesWithSelected);
+          let xText = '';
+          if (showXLabel) {
+            if (isSelected) {
+              xText = `
+                <rect x="${(cx - 22).toFixed(1)}" y="${height - 24}" width="44" height="19" rx="6" fill="var(--fg)" />
+                <text x="${cx.toFixed(1)}" y="${height - 11}" text-anchor="middle" fill="var(--bg-panel)" font-weight="600" font-size="10.5" class="tabular">${esc(day.date.slice(5))}</text>
+              `;
+            } else {
+              xText = `<text x="${cx.toFixed(1)}" y="${height - 11}" text-anchor="middle" fill="${isToday ? 'var(--fg)' : 'var(--muted)'}" font-weight="${isToday ? '600' : '400'}" font-size="10.5" class="tabular">${esc(day.date.slice(5))}</text>`;
+            }
+          }
+
+          const hitW = Math.min(slotW - 2, Math.max(barW + 10, slotW * 0.86));
+          const hitX = slotX + Math.max(1, (slotW - hitW) / 2);
+          const selectedIndicator = isSelected
+            ? `<line x1="${cx.toFixed(1)}" y1="${padTop - 2}" x2="${cx.toFixed(1)}" y2="${baseY}" stroke="var(--fg)" stroke-opacity="0.16" stroke-width="1" />`
             : '';
 
-          parts.push(`
+          barParts.push(`
             <g class="bar-col ${isSelected ? 'selected' : ''}" data-idx="${idx}">
-              <rect class="bar-hit" x="${slotX.toFixed(1)}" y="${padTop}" width="${slotW.toFixed(1)}" height="${plotHeight}" fill="transparent" rx="3" />
-              ${rects.join('')}
+              <rect class="bar-band" x="${hitX.toFixed(1)}" y="${padTop - 4}" width="${hitW.toFixed(1)}" height="${plotHeight + 4}" rx="6" />
+              ${selectedIndicator}
+              ${stackHtml}
               ${xText}
             </g>
           `);
@@ -1393,7 +2576,9 @@
 
         el.chartSvg.setAttribute('viewBox', `0 0 ${naturalWidth} ${height}`);
         el.chartSvg.style.width = naturalWidth + 'px';
-        el.chartSvg.innerHTML = parts.join('');
+        el.chartSvg.innerHTML = `${defsParts.length ? `<defs>${defsParts.join('')}</defs>` : ''}${gridParts.join('')}${barParts.join('')}${avgOverlayHtml}`;
+
+        syncSeriesHighlight(null);
 
         if (naturalWidth > containerWidth) {
           el.chartScroll.scrollLeft = el.chartScroll.scrollWidth;
@@ -1404,7 +2589,7 @@
         const pad = 12;
         const rect = el.chartTooltip.getBoundingClientRect();
         let left = clientX + 14;
-        let top = clientY - 12;
+        let top = clientY - 14;
         if (left + rect.width + pad > window.innerWidth) {
           left = clientX - rect.width - 14;
         }
@@ -1425,20 +2610,22 @@
         const segs = getDaySegments(day, seriesList);
 
         const segHtml = segs.length
-          ? `<div class="tooltip-divider"></div>` +
+          ? '<div class="tooltip-divider"></div>' +
             segs
               .map(
                 (s) => `
               <div class="tooltip-row tabular">
-                <span><i class="dot" style="background:${s.color}"></i>${esc(s.label)}</span>
+                <span class="tooltip-key"><i class="swatch" style="background:${s.color}"></i>${esc(s.label)}</span>
                 <span>${state.metric === 'tokens' ? fmtTok(s.value) : fmtUsd(s.value)}</span>
               </div>`
               )
               .join('')
           : '';
 
+        const tag = day.date === ov.todayDate ? '<span class="today-chip">今天</span>' : `<span style="font-size:11px;color:var(--muted);font-weight:400;">${fmtWeekday(day.date)}</span>`;
+
         el.chartTooltip.innerHTML = `
-          <div class="tooltip-date tabular">${esc(day.date)}${day.date === ov.todayDate ? '（今天）' : ''}</div>
+          <div class="tooltip-title tabular"><span>${esc(day.date)}</span>${tag}</div>
           <div class="tooltip-row tabular"><span>总 Token</span><strong>${fmtTok(day.totalTokens)}</strong></div>
           <div class="tooltip-row tabular"><span>估算费用</span><strong>${fmtUsd(day.estimatedCostUsd)}</strong></div>
           <div class="tooltip-row tabular"><span>缓存命中率</span><span>${fmtPct(day.cacheHitRate)}</span></div>
@@ -1449,7 +2636,23 @@
         positionTooltip(clientX, clientY);
       }
 
-      function hideChartTooltip() {
+      function showHourTooltip(hourIdx, clientX, clientY) {
+        const detail = state.dayDetail;
+        if (!detail || !detail.hourly || !detail.hourly[hourIdx]) return;
+        const h = detail.hourly[hourIdx];
+        const hh = String(h.hour).padStart(2, '0');
+        const nextHh = String((h.hour + 1) % 24).padStart(2, '0');
+        el.chartTooltip.innerHTML = `
+          <div class="tooltip-title tabular"><span>${esc(detail.date)} ${hh}:00–${nextHh}:00</span></div>
+          <div class="tooltip-row tabular"><span>消耗 Token</span><strong>${fmtTok(h.totalTokens)}</strong></div>
+          <div class="tooltip-row tabular"><span>估算费用</span><strong>${fmtUsd(h.estimatedCostUsd)}</strong></div>
+          <div class="tooltip-row tabular"><span>请求次数</span><span>${fmtExact(h.requestCount)}</span></div>
+        `;
+        el.chartTooltip.classList.add('show');
+        positionTooltip(clientX, clientY);
+      }
+
+      function hideTooltip() {
         el.chartTooltip.classList.remove('show');
       }
 
@@ -1462,48 +2665,148 @@
         el.jumpTodayBtn.disabled = !todayDate || state.selectedDate === todayDate;
       }
 
+      function renderHourlyChart(detail) {
+        const hourly = detail.hourly || [];
+        if (hourly.length !== 24) {
+          el.hourlyBand.style.display = 'none';
+          return;
+        }
+        el.hourlyBand.style.display = 'flex';
+
+        const vals = hourly.map((h) =>
+          state.metric === 'cost' ? Number(h.estimatedCostUsd || 0) : Number(h.totalTokens || 0)
+        );
+        const maxVal = vals.reduce((mx, v) => (v > mx ? v : mx), 0);
+        const activeHours = hourly.filter((h) => h.totalTokens > 0).length;
+
+        if (maxVal <= 0) {
+          el.hourlySummary.textContent = '当日无活跃时段';
+        } else {
+          let peakIdx = 0;
+          vals.forEach((v, i) => {
+            if (v > vals[peakIdx]) peakIdx = i;
+          });
+          const peakH = String(peakIdx).padStart(2, '0');
+          const peakLabel = state.metric === 'cost' ? fmtUsd(vals[peakIdx]) : fmtTok(vals[peakIdx]);
+          el.hourlySummary.textContent = `活跃 ${activeHours} 个时段，峰值 ${peakH}:00（${peakLabel}）`;
+        }
+
+        const width = 960;
+        const height = 76;
+        const padX = 8;
+        const padTop = 8;
+        const padBottom = 20;
+        const plotH = height - padTop - padBottom;
+        const baseY = padTop + plotH;
+        const slotW = (width - padX * 2) / 24;
+        const barW = slotW * 0.58;
+
+        const parts = [
+          `<line x1="${padX}" y1="${baseY}" x2="${width - padX}" y2="${baseY}" stroke="var(--line)" stroke-width="1" />`
+        ];
+
+        hourly.forEach((h, idx) => {
+          const x0 = padX + idx * slotW;
+          const bx = x0 + (slotW - barW) / 2;
+          const cx = x0 + slotW / 2;
+          const v = vals[idx];
+          const barH = maxVal > 0 && v > 0 ? Math.max(3, (v / maxVal) * plotH) : 0;
+          const barY = baseY - barH;
+          const isPeak = maxVal > 0 && v === maxVal;
+          const barFill = isPeak
+            ? 'var(--model-1)'
+            : 'color-mix(in srgb, var(--model-1) 42%, var(--bg-subtle))';
+
+          const barSvg = barH > 0
+            ? `<rect class="hour-bar" x="${bx.toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="2.5" fill="${barFill}" />`
+            : `<rect x="${bx.toFixed(1)}" y="${(baseY - 2).toFixed(1)}" width="${barW.toFixed(1)}" height="2" rx="1" fill="var(--line)" />`;
+
+          const labelSvg = (idx % 3 === 0 || idx === 23)
+            ? `<text x="${cx.toFixed(1)}" y="${height - 4}" text-anchor="middle" fill="var(--muted)" font-size="10" class="tabular">${String(idx).padStart(2, '0')}</text>`
+            : '';
+
+          parts.push(`
+            <g class="hour-col" data-hour="${idx}">
+              <rect class="hour-hit" x="${(x0 + 1).toFixed(1)}" y="2" width="${(slotW - 2).toFixed(1)}" height="${plotH + 6}" rx="4" />
+              ${barSvg}
+              ${labelSvg}
+            </g>
+          `);
+        });
+
+        el.hourlySvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        el.hourlySvg.innerHTML = parts.join('');
+      }
+
       function renderDrillDown() {
         const detail = state.dayDetail;
         const ov = state.overview;
         const todayDate = ov ? ov.todayDate : '';
         if (!detail) return;
 
-        el.drillDateTitle.textContent = detail.date + ' 明细';
+        el.drillDateTitle.textContent = `${detail.date} ${fmtWeekday(detail.date)}`;
         el.drillTodayBadge.style.display = detail.date === todayDate ? 'inline-flex' : 'none';
         updateDayNavButtons();
 
         const dt = detail.totals;
-        el.drillPills.innerHTML = `
-          <span class="pill">总 Token：<strong>${fmtTok(dt.totalTokens)}</strong> (${fmtExact(dt.totalTokens)})</span>
-          <span class="pill">估算费用：<strong>${fmtUsd(dt.estimatedCostUsd)}</strong></span>
-          <span class="pill">缓存节省：<strong>${fmtUsd(dt.cacheSavingsUsd)}</strong></span>
-          <span class="pill">命中率：<strong>${fmtPct(dt.cacheHitRate)}</strong></span>
-          <span class="pill">请求数：<strong>${fmtExact(dt.requestCount)}</strong></span>
-          <span class="pill">活跃会话：<strong>${dt.sessionCount}</strong></span>
+        el.drillKpis.innerHTML = `
+          <div class="inspector-stat" title="${fmtExact(dt.totalTokens)} tokens">
+            <span class="inspector-stat-label">当日 Token</span>
+            <span class="inspector-stat-value">${fmtTok(dt.totalTokens)}</span>
+          </div>
+          <div class="inspector-stat">
+            <span class="inspector-stat-label">估算费用</span>
+            <span class="inspector-stat-value">${fmtUsd(dt.estimatedCostUsd)}</span>
+          </div>
+          <div class="inspector-stat">
+            <span class="inspector-stat-label">缓存节省</span>
+            <span class="inspector-stat-value savings-text">${fmtUsd(dt.cacheSavingsUsd)}</span>
+          </div>
+          <div class="inspector-stat">
+            <span class="inspector-stat-label">命中率</span>
+            <span class="inspector-stat-value">${fmtPct(dt.cacheHitRate)}</span>
+          </div>
+          <div class="inspector-stat">
+            <span class="inspector-stat-label">请求 / 会话</span>
+            <span class="inspector-stat-value">${fmtExact(dt.requestCount)} / ${dt.sessionCount}</span>
+          </div>
         `;
+
+        renderHourlyChart(detail);
 
         // Day Models
         const dayModels = detail.modelBreakdown || [];
-        el.dayModelsCount.textContent = `${dayModels.length} 个模型`;
+        el.dayModelsCount.textContent = dayModels.length > 0 ? `${dayModels.length} 个模型` : '';
         if (dayModels.length === 0) {
-          el.dayModelsList.innerHTML = '<div class="empty-state">该日无模型调用记录</div>';
+          el.dayModelsList.innerHTML = '<div class="empty-state">当日暂无模型调用记录</div>';
         } else {
-          const maxModelTok = Math.max(...dayModels.map((m) => m.totalTokens || 0), 1);
+          const dayTokSum = Math.max(dt.totalTokens || 0, 1);
           const colorMap = ov ? getModelColorMap(ov) : new Map();
           el.dayModelsList.innerHTML = dayModels
             .map((m, idx) => {
-              const w = Math.max(3, Math.round((m.totalTokens / maxModelTok) * 100));
-              const dotColor = colorMap.get(m.modelDisplayName) || MODEL_COLORS[idx % 5];
+              const sharePct = (m.totalTokens / dayTokSum) * 100;
+              const color = colorMap.get(m.modelDisplayName) || MODEL_COLORS[idx % 5];
+              const thinkNote = m.thinkingTokens > 0 && m.outputTokens > 0
+                ? `（思考 ${Math.round((m.thinkingTokens / m.outputTokens) * 100)}%）`
+                : '';
               return `
-                <div class="item-row">
-                  <div class="item-top">
-                    <span class="item-name"><i class="dot" style="background:${dotColor}"></i>${esc(m.modelDisplayName)}</span>
-                    <span class="item-metrics tabular">${fmtTok(m.totalTokens)} · ${fmtUsd(m.estimatedCostUsd)}</span>
+                <div class="rank-row">
+                  <div class="rank-top">
+                    <div class="rank-title-wrap">
+                      <i class="swatch" style="background:${color}"></i>
+                      <span class="rank-name" title="${esc(m.modelDisplayName)}">${esc(m.modelDisplayName)}</span>
+                    </div>
+                    <div class="rank-metrics tabular">
+                      <span class="rank-primary-val">${fmtTok(m.totalTokens)}</span>
+                      <span class="rank-secondary-val">${fmtUsd(m.estimatedCostUsd)}</span>
+                    </div>
                   </div>
-                  <div class="progress-track"><div class="progress-fill" style="width:${w}%;background:${dotColor}"></div></div>
-                  <div class="item-sub tabular">
-                    <span>输入 ${fmtTok(m.inputTokens)} / 写 ${fmtTok(m.cacheWriteTokens)} / 读 ${fmtTok(m.cacheReadTokens)} / 出 ${fmtTok(m.outputTokens)}</span>
-                    <span>${m.requestCount} 次 · 命中 ${fmtPct(m.hitRate)}</span>
+                  <div class="meter-track">
+                    <div class="meter-fill" style="width:${Math.max(2, sharePct).toFixed(1)}%;background:${color}"></div>
+                  </div>
+                  <div class="rank-sub tabular">
+                    <span>读 ${fmtTok(m.cacheReadTokens)} / 写 ${fmtTok(m.cacheWriteTokens)} / 入 ${fmtTok(m.inputTokens)} / 出 ${fmtTok(m.outputTokens)}${thinkNote}</span>
+                    <span>${m.requestCount} 次，命中 ${fmtPct(m.hitRate)}</span>
                   </div>
                 </div>`;
             })
@@ -1519,31 +2822,42 @@
         }
 
         if (rawSessions.length === 0) {
-          el.daySessionsList.innerHTML = '<div class="empty-state">该日无会话记录</div>';
+          el.daySessionsList.innerHTML = '<div class="empty-state">当日暂无会话记录</div>';
         } else {
           const maxSessVal = Math.max(
             ...rawSessions.map((s) => (state.sessionSort === 'cost' ? s.estimatedCostUsd : s.totalTokens)),
             0.0001
           );
+          const colorMap = ov ? getModelColorMap(ov) : new Map();
           el.daySessionsList.innerHTML = rawSessions
             .map((s) => {
               const curVal = state.sessionSort === 'cost' ? s.estimatedCostUsd : s.totalTokens;
-              const w = Math.max(3, Math.round((curVal / maxSessVal) * 100));
-              const subBadge = s.subagentCount > 0 ? `<span class="pill">+${s.subagentCount} 子会话</span>` : '';
-              const archBadge = s.archived ? '<span class="pill">已归档</span>' : '';
+              const w = Math.max(2.5, (curVal / maxSessVal) * 100);
+              const modelColor = colorMap.get(s.primaryModel) || 'var(--accent)';
+              const subChip = s.subagentCount > 0 ? `<span class="chip chip-accent">+${s.subagentCount} 子会话</span>` : '';
+              const archChip = s.archived ? '<span class="chip">已归档</span>' : '';
               return `
-                <div class="item-row">
-                  <div class="item-top">
-                    <div class="item-title-wrap">
-                      <span class="item-name" title="${esc(s.title)}">${esc(s.title)}</span>
-                      <span class="mono item-short-id">#${esc(s.shortId)}</span>
+                <div class="rank-row">
+                  <div class="rank-top">
+                    <div class="rank-title-wrap">
+                      <span class="rank-name" title="${esc(s.title)}">${esc(s.title)}</span>
+                      <span class="mono rank-id">#${esc(s.shortId)}</span>
                     </div>
-                    <span class="item-metrics tabular">${fmtTok(s.totalTokens)} · ${fmtUsd(s.estimatedCostUsd)}</span>
+                    <div class="rank-metrics tabular">
+                      <span class="rank-primary-val">${state.sessionSort === 'cost' ? fmtUsd(s.estimatedCostUsd) : fmtTok(s.totalTokens)}</span>
+                      <span class="rank-secondary-val">${state.sessionSort === 'cost' ? fmtTok(s.totalTokens) : fmtUsd(s.estimatedCostUsd)}</span>
+                    </div>
                   </div>
-                  <div class="progress-track"><div class="progress-fill" style="width:${w}%"></div></div>
-                  <div class="item-sub tabular">
-                    <span>${esc(s.primaryModel)} ${subBadge} ${archBadge}</span>
-                    <span>${s.requestCount} 次 · 命中 ${fmtPct(s.cacheHitRate)}</span>
+                  <div class="meter-track">
+                    <div class="meter-fill" style="width:${w.toFixed(1)}%;background:${modelColor}"></div>
+                  </div>
+                  <div class="rank-sub tabular">
+                    <span class="tag-row">
+                      <span class="chip"><i class="swatch-dot" style="background:${modelColor}"></i>${esc(s.primaryModel)}</span>
+                      ${subChip}
+                      ${archChip}
+                    </span>
+                    <span>${s.requestCount} 次，命中 ${fmtPct(s.cacheHitRate)}</span>
                   </div>
                 </div>`;
             })
@@ -1554,51 +2868,123 @@
       function renderRangeModelTable() {
         const ov = state.overview;
         if (!ov) return;
-        const models = ov.modelBreakdown || [];
+        const models = [...(ov.modelBreakdown || [])];
         if (models.length === 0) {
-          el.rangeModelTable.innerHTML = '<div class="empty-state">当前时间范围内暂无用量记录</div>';
+          el.rangeModelTable.innerHTML = '<div class="empty-state">当前时间范围内暂无模型用量记录</div>';
           return;
         }
-        const rows = models
-          .map((m) => {
-            const tag =
-              m.pricingSource === 'custom'
-                ? '自定义'
-                : m.pricingSource === 'openrouter'
-                  ? 'OpenRouter'
-                  : '默认';
-            const titleAttr = m.openrouterId ? ` title="OpenRouter: ${esc(m.openrouterId)}"` : '';
+
+        const sortKey = state.tableSortKey;
+        const dir = state.tableSortDir === 'asc' ? 1 : -1;
+        models.sort((a, b) => {
+          if (sortKey === 'modelDisplayName') {
+            return a.modelDisplayName.localeCompare(b.modelDisplayName) * dir;
+          }
+          const va = Number(a[sortKey] || 0);
+          const vb = Number(b[sortKey] || 0);
+          if (va !== vb) return (va - vb) * dir;
+          return (b.totalTokens - a.totalTokens);
+        });
+
+        const rt = ov.rangeTotals || {};
+        const totalTokAll = Math.max(rt.totalTokens || 0, 1);
+        const colorMap = getModelColorMap(ov);
+
+        const cols = [
+          { key: 'modelDisplayName', label: '模型' },
+          { key: 'share', label: '占比', sortable: false },
+          { key: 'requestCount', label: '请求' },
+          { key: 'cacheReadTokens', label: '缓存读' },
+          { key: 'cacheWriteTokens', label: '缓存写' },
+          { key: 'inputTokens', label: '新增输入' },
+          { key: 'outputTokens', label: '输出' },
+          { key: 'hitRate', label: '命中率' },
+          { key: 'totalTokens', label: '总 Token' },
+          { key: 'estimatedCostUsd', label: '估算费用' },
+          { key: 'pricingSource', label: '费率来源', sortable: false },
+        ];
+
+        const headHtml = cols
+          .map((c) => {
+            if (c.sortable === false) return `<th>${c.label}</th>`;
+            const active = state.tableSortKey === c.key;
+            const arrow = active ? (state.tableSortDir === 'asc' ? '▲' : '▼') : '';
+            return `<th><button type="button" class="sort-btn ${active ? 'is-active' : ''}" data-sort-col="${c.key}">${c.label}${arrow ? `<span style="font-size:9px">${arrow}</span>` : ''}</button></th>`;
+          })
+          .join('');
+
+        const rowsHtml = models
+          .map((m, idx) => {
+            const sharePct = (m.totalTokens / totalTokAll) * 100;
+            const color = colorMap.get(m.modelDisplayName) || MODEL_COLORS[idx % 5];
+            const srcTag = m.pricingSource === 'custom'
+              ? '自定义'
+              : m.pricingSource === 'openrouter'
+                ? 'OpenRouter'
+                : '默认价';
+            const titleAttr = m.openrouterId
+              ? ` title="点击编辑费率（OpenRouter: ${esc(m.openrouterId)}）"`
+              : ' title="点击编辑该模型费率"';
+            const thinkSub = m.thinkingTokens > 0 && m.outputTokens > 0
+              ? `思考 ${Math.round((m.thinkingTokens / m.outputTokens) * 100)}%`
+              : '';
+            const subLine = m.openrouterId || thinkSub;
             return `
               <tr class="tabular">
-                <td><strong>${esc(m.modelDisplayName)}</strong></td>
+                <td>
+                  <div class="model-cell">
+                    <i class="swatch" style="background:${color}"></i>
+                    <div class="model-cell-info">
+                      <span class="model-cell-name">${esc(m.modelDisplayName)}</span>
+                      ${subLine ? `<span class="model-cell-sub ${m.openrouterId ? 'mono' : ''}">${esc(subLine)}</span>` : ''}
+                    </div>
+                  </div>
+                </td>
+                <td class="share-bar-cell">
+                  <div class="share-inline">
+                    <div class="share-mini-track">
+                      <div class="share-mini-fill" style="width:${Math.max(3, sharePct).toFixed(1)}%;background:${color}"></div>
+                    </div>
+                    <span style="color:var(--muted);min-width:34px;">${sharePct.toFixed(0)}%</span>
+                  </div>
+                </td>
                 <td>${fmtExact(m.requestCount)}</td>
-                <td>${fmtTok(m.inputTokens)}</td>
-                <td>${fmtTok(m.cacheWriteTokens)}</td>
                 <td>${fmtTok(m.cacheReadTokens)}</td>
-                <td>${fmtTok(m.outputTokens)}</td>
+                <td>${fmtTok(m.cacheWriteTokens)}</td>
+                <td>${fmtTok(m.inputTokens)}</td>
+                <td title="${m.thinkingTokens > 0 ? `思考 ${fmtExact(m.thinkingTokens)} / 正文 ${fmtExact(m.responseTokens)}` : fmtExact(m.outputTokens)}">${fmtTok(m.outputTokens)}</td>
                 <td>${fmtPct(m.hitRate)}</td>
                 <td><strong>${fmtTok(m.totalTokens)}</strong></td>
-                <td><strong>${fmtUsd(m.estimatedCostUsd)}</strong> <span class="pill"${titleAttr}>${tag}</span></td>
+                <td><strong>${fmtUsd(m.estimatedCostUsd)}</strong></td>
+                <td>
+                  <button type="button" class="price-trigger ${m.pricingSource === 'custom' ? 'is-custom' : ''}" data-edit-pricing="${esc(m.pricingKey)}"${titleAttr}>
+                    <span>${srcTag}</span>
+                  </button>
+                </td>
               </tr>`;
           })
           .join('');
 
+        const footHtml = `
+          <tr class="tabular">
+            <td>合计（${models.length} 个模型）</td>
+            <td>100%</td>
+            <td>${fmtExact(rt.requestCount)}</td>
+            <td>${fmtTok(rt.cacheReadTokens)}</td>
+            <td>${fmtTok(rt.cacheWriteTokens)}</td>
+            <td>${fmtTok(rt.inputTokens)}</td>
+            <td>${fmtTok(rt.outputTokens)}</td>
+            <td>${fmtPct(rt.cacheHitRate)}</td>
+            <td>${fmtTok(rt.totalTokens)}</td>
+            <td>${fmtUsd(rt.estimatedCostUsd)}</td>
+            <td style="color:var(--success);font-weight:500;">省 ${fmtUsd(rt.cacheSavingsUsd)}</td>
+          </tr>`;
+
         el.rangeModelTable.innerHTML = `
-          <table>
-            <thead>
-              <tr>
-                <th>模型</th>
-                <th>请求</th>
-                <th>非缓存输入</th>
-                <th>缓存写</th>
-                <th>缓存读</th>
-                <th>输出</th>
-                <th>命中率</th>
-                <th>总 Token</th>
-                <th>估算费用</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
+          <table class="ledger-table">
+            <thead><tr>${headHtml}</tr></thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>${footHtml}</tfoot>
           </table>
         `;
       }
@@ -1607,64 +2993,77 @@
         const ov = state.overview || {};
         const ps = ov.pricingStatus || {};
         if (ps.syncing && !(ps.modelCount > 0)) {
-          el.openrouterStatus.textContent = '正在后台同步 OpenRouter 费率...';
+          el.openrouterStatus.textContent = '正在后台同步 OpenRouter 公开费率...';
         } else if (ps.modelCount > 0) {
           const syncStr = ps.fetchedAt ? fmtTime(ps.fetchedAt) : '--:--:--';
-          const syncingNote = ps.syncing ? ' · 正在后台更新' : '';
-          const errNote = ps.lastError ? `（最近同步异常: ${ps.lastError}）` : '';
-          el.openrouterStatus.textContent = `OpenRouter 已同步 ${ps.modelCount} 个模型 · 同步于 ${syncStr}${syncingNote}${errNote}`;
+          const syncingNote = ps.syncing ? '，后台更新中' : '';
+          const errNote = ps.lastError ? `（最近同步异常：${ps.lastError}）` : '';
+          el.openrouterStatus.textContent = `OpenRouter 已缓存 ${ps.modelCount} 个模型（更新于 ${syncStr}${syncingNote}）${errNote}`;
         } else if (ps.lastError) {
-          el.openrouterStatus.textContent = `OpenRouter 暂未同步成功: ${ps.lastError}（当前使用自定义/默认兜底价）`;
+          el.openrouterStatus.textContent = `OpenRouter 暂未同步：${ps.lastError}`;
         } else {
-          el.openrouterStatus.textContent = 'OpenRouter 暂未同步（当前使用自定义/默认兜底价）';
+          el.openrouterStatus.textContent = 'OpenRouter 暂未同步，当前采用自定义或默认兜底价';
         }
 
-        const catalog = ov.pricingCatalog || [];
+        const q = state.pricingFilter.trim().toLowerCase();
+        const catalog = (ov.pricingCatalog || []).filter((item) => {
+          if (!q) return true;
+          return (
+            (item.modelDisplayName || '').toLowerCase().includes(q) ||
+            (item.sampleModel || '').toLowerCase().includes(q) ||
+            (item.openrouterId || '').toLowerCase().includes(q)
+          );
+        });
+
         if (catalog.length === 0) {
-          el.pricingList.innerHTML = '<div class="empty-state">暂无可配置的模型记录</div>';
+          el.pricingList.innerHTML = `<div class="empty-state">${q ? '未找到匹配的模型' : '暂无可配置的模型记录'}</div>`;
           return;
         }
+
         el.pricingList.innerHTML = catalog
           .map((item) => {
-            const srcLabel =
-              item.source === 'custom'
-                ? '自定义费率'
-                : item.source === 'openrouter'
-                  ? 'OpenRouter'
-                  : '默认兜底';
-            const orBadge = item.openrouterId
-              ? `<span class="mono" style="font-size:11px;color:var(--muted);margin-left:6px">→ ${esc(item.openrouterId)}</span>`
-              : '';
+            const srcLabel = item.source === 'custom'
+              ? '自定义费率'
+              : item.source === 'openrouter'
+                ? 'OpenRouter'
+                : '默认兜底';
+            const srcChipClass = item.source === 'custom'
+              ? 'chip chip-accent'
+              : item.source === 'openrouter'
+                ? 'chip chip-success'
+                : 'chip';
+            const idParts = [item.sampleModel];
+            if (item.openrouterId) idParts.push('OpenRouter: ' + item.openrouterId);
+            const isHighlighted = state.highlightedPricingKey && state.highlightedPricingKey === item.pricingKey;
             return `
-              <div class="pricing-row" data-key="${esc(item.pricingKey)}">
-                <div class="pricing-row-head">
+              <div class="pricing-card ${isHighlighted ? 'is-highlighted' : ''}" data-key="${esc(item.pricingKey)}">
+                <div class="pricing-card-head">
                   <div>
-                    <strong>${esc(item.modelDisplayName)}</strong>
-                    <span class="mono" style="font-size:11px;color:var(--muted);margin-left:6px">${esc(item.sampleModel)}</span>
-                    ${orBadge}
+                    <div class="pricing-model-name">${esc(item.modelDisplayName)}</div>
+                    <div class="pricing-model-ids mono">${esc(idParts.join('  /  '))}</div>
                   </div>
-                  <span class="pill ${item.source === 'custom' ? 'pill-primary' : ''}">${srcLabel}</span>
+                  <span class="${srcChipClass}">${srcLabel}</span>
                 </div>
-                <div class="pricing-inputs">
+                <div class="pricing-grid">
                   <div>
-                    <label class="field-label">输入 ($/1M)</label>
-                    <input class="input tabular" type="number" step="0.001" min="0" data-field="input" value="${item.rates.input}" />
+                    <label class="field-label">新增输入</label>
+                    <input class="input tabular mono" type="number" step="0.001" min="0" data-field="input" value="${item.rates.input}" />
                   </div>
                   <div>
-                    <label class="field-label">缓存写 ($/1M)</label>
-                    <input class="input tabular" type="number" step="0.001" min="0" data-field="cacheWrite" value="${item.rates.cacheWrite}" />
+                    <label class="field-label">缓存写入</label>
+                    <input class="input tabular mono" type="number" step="0.001" min="0" data-field="cacheWrite" value="${item.rates.cacheWrite}" />
                   </div>
                   <div>
-                    <label class="field-label">缓存读 ($/1M)</label>
-                    <input class="input tabular" type="number" step="0.001" min="0" data-field="cacheRead" value="${item.rates.cacheRead}" />
+                    <label class="field-label">缓存读取</label>
+                    <input class="input tabular mono" type="number" step="0.001" min="0" data-field="cacheRead" value="${item.rates.cacheRead}" />
                   </div>
                   <div>
-                    <label class="field-label">输出 ($/1M)</label>
-                    <input class="input tabular" type="number" step="0.001" min="0" data-field="output" value="${item.rates.output}" />
+                    <label class="field-label">生成输出</label>
+                    <input class="input tabular mono" type="number" step="0.001" min="0" data-field="output" value="${item.rates.output}" />
                   </div>
-                  <div style="display:flex;gap:6px;">
-                    <button type="button" class="btn btn-primary" data-action="save-price">保存</button>
-                    <button type="button" class="btn" data-action="reset-price" ${item.source === 'custom' ? '' : 'disabled'}>恢复</button>
+                  <div class="pricing-actions">
+                    <button type="button" class="btn btn-sm btn-accent" data-action="save-price">保存</button>
+                    <button type="button" class="btn btn-sm" data-action="reset-price" ${item.source === 'custom' ? '' : 'disabled'}>恢复</button>
                   </div>
                 </div>
               </div>`;
@@ -1672,9 +3071,32 @@
           .join('');
       }
 
+      function openPricingDrawer(focusKey) {
+        state.highlightedPricingKey = focusKey || '';
+        state.pricingFilter = '';
+        el.pricingSearch.value = '';
+        renderPricingModal();
+        el.pricingModal.classList.add('open');
+        if (focusKey) {
+          window.requestAnimationFrame(() => {
+            const target = el.pricingList.querySelector(`.pricing-card[data-key="${CSS.escape(focusKey)}"]`);
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              const firstInput = target.querySelector('input');
+              if (firstInput) firstInput.focus();
+            }
+          });
+        }
+      }
+
+      function closePricingDrawer() {
+        el.pricingModal.classList.remove('open');
+        state.highlightedPricingKey = '';
+      }
+
       function renderAll() {
         renderHeader();
-        renderKpis();
+        renderOverviewBand();
         renderChart();
         renderDrillDown();
         renderRangeModelTable();
@@ -1683,14 +3105,20 @@
         }
       }
 
-      // Event bindings
+      // Event Bindings
+      el.errorDismiss.addEventListener('click', () => showError(''));
+
       document.getElementById('range-group').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-range]');
         if (!btn) return;
         const r = btn.getAttribute('data-range');
         if (!r || r === state.range) return;
         state.range = r;
-        void reloadOverview({ range: r });
+        state.pinnedSeries = null;
+        document.querySelectorAll('#range-group button').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-range') === r);
+        });
+        void reloadOverview({ range: r, showBusy: false });
       });
 
       document.getElementById('metric-group').addEventListener('click', (e) => {
@@ -1699,8 +3127,10 @@
         const m = btn.getAttribute('data-metric');
         if (!m || m === state.metric) return;
         state.metric = m;
+        state.pinnedSeries = null;
         renderHeader();
         renderChart();
+        if (state.dayDetail) renderHourlyChart(state.dayDetail);
       });
 
       document.getElementById('session-sort-group').addEventListener('click', (e) => {
@@ -1717,17 +3147,17 @@
         void reloadOverview({ forceRefresh: true });
       });
 
-      el.prevDayBtn.addEventListener('click', () => {
+      function stepDay(delta) {
         const daily = (state.overview && state.overview.daily) || [];
         const idx = daily.findIndex((d) => d.date === state.selectedDate);
-        if (idx > 0) void selectDate(daily[idx - 1].date);
-      });
+        const target = idx + delta;
+        if (idx >= 0 && target >= 0 && target < daily.length) {
+          void selectDate(daily[target].date);
+        }
+      }
 
-      el.nextDayBtn.addEventListener('click', () => {
-        const daily = (state.overview && state.overview.daily) || [];
-        const idx = daily.findIndex((d) => d.date === state.selectedDate);
-        if (idx >= 0 && idx < daily.length - 1) void selectDate(daily[idx + 1].date);
-      });
+      el.prevDayBtn.addEventListener('click', () => stepDay(-1));
+      el.nextDayBtn.addEventListener('click', () => stepDay(1));
 
       el.jumpTodayBtn.addEventListener('click', () => {
         if (state.overview && state.overview.todayDate) {
@@ -1735,10 +3165,27 @@
         }
       });
 
+      // Keyboard navigation (ArrowLeft / ArrowRight for day stepping, Escape for drawer)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && el.pricingModal.classList.contains('open')) {
+          closePricingDrawer();
+          return;
+        }
+        if (el.pricingModal.classList.contains('open')) return;
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'ArrowLeft') {
+          stepDay(-1);
+        } else if (e.key === 'ArrowRight') {
+          stepDay(1);
+        }
+      });
+
+      // Main chart pointer interactions
       el.chartSvg.addEventListener('mousemove', (e) => {
         const col = e.target.closest('.bar-col');
         if (!col) {
-          hideChartTooltip();
+          hideTooltip();
           return;
         }
         const idx = Number(col.getAttribute('data-idx'));
@@ -1747,9 +3194,7 @@
         }
       });
 
-      el.chartSvg.addEventListener('mouseleave', () => {
-        hideChartTooltip();
-      });
+      el.chartSvg.addEventListener('mouseleave', hideTooltip);
 
       el.chartSvg.addEventListener('click', (e) => {
         const col = e.target.closest('.bar-col');
@@ -1761,9 +3206,84 @@
         }
       });
 
-      document.getElementById('open-pricing-btn').addEventListener('click', () => {
+      // 24-hour strip tooltip interactions
+      el.hourlySvg.addEventListener('mousemove', (e) => {
+        const col = e.target.closest('.hour-col');
+        if (!col) {
+          hideTooltip();
+          return;
+        }
+        const hIdx = Number(col.getAttribute('data-hour'));
+        if (Number.isInteger(hIdx)) {
+          showHourTooltip(hIdx, e.clientX, e.clientY);
+        }
+      });
+
+      el.hourlySvg.addEventListener('mouseleave', hideTooltip);
+
+      // Interactive legend hover & click-to-pin
+      el.chartLegend.addEventListener('mouseover', (e) => {
+        const item = e.target.closest('.legend-chip[data-series]');
+        if (!item) return;
+        const seriesIdx = Number(item.getAttribute('data-series'));
+        if (Number.isInteger(seriesIdx)) {
+          syncSeriesHighlight(seriesIdx);
+        }
+      });
+
+      el.chartLegend.addEventListener('mouseleave', () => {
+        syncSeriesHighlight(null);
+      });
+
+      el.chartLegend.addEventListener('click', (e) => {
+        if (e.target.closest('[data-action="clear-pin"]')) {
+          state.pinnedSeries = null;
+          renderChart();
+          return;
+        }
+        const item = e.target.closest('.legend-chip[data-series]');
+        if (!item) return;
+        const seriesIdx = Number(item.getAttribute('data-series'));
+        if (!Number.isInteger(seriesIdx)) return;
+        state.pinnedSeries = state.pinnedSeries === seriesIdx ? null : seriesIdx;
+        renderChart();
+      });
+
+      // Range model table sorting & quick pricing jump
+      el.rangeModelTable.addEventListener('click', (e) => {
+        const sortBtn = e.target.closest('button[data-sort-col]');
+        if (sortBtn) {
+          const col = sortBtn.getAttribute('data-sort-col');
+          if (!col) return;
+          if (state.tableSortKey === col) {
+            state.tableSortDir = state.tableSortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.tableSortKey = col;
+            state.tableSortDir = col === 'modelDisplayName' ? 'asc' : 'desc';
+          }
+          renderRangeModelTable();
+          return;
+        }
+
+        const priceBtn = e.target.closest('button[data-edit-pricing]');
+        if (priceBtn) {
+          const key = priceBtn.getAttribute('data-edit-pricing') || '';
+          openPricingDrawer(key);
+        }
+      });
+
+      // Pricing drawer triggers & actions
+      document.getElementById('open-pricing-btn').addEventListener('click', () => openPricingDrawer(''));
+      document.getElementById('ledger-pricing-btn').addEventListener('click', () => openPricingDrawer(''));
+      document.getElementById('close-pricing-btn').addEventListener('click', closePricingDrawer);
+
+      el.pricingModal.addEventListener('click', (e) => {
+        if (e.target === el.pricingModal) closePricingDrawer();
+      });
+
+      el.pricingSearch.addEventListener('input', () => {
+        state.pricingFilter = el.pricingSearch.value || '';
         renderPricingModal();
-        el.pricingModal.classList.add('open');
       });
 
       el.syncOpenrouterBtn.addEventListener('click', async () => {
@@ -1778,40 +3298,33 @@
           });
           const sc = res && res.structuredContent;
           if (sc) {
+            overviewRequestSeq += 1;
             applyBundle(sc);
             if (sc.syncResult && !sc.syncResult.ok && sc.syncResult.error) {
-              showError('OpenRouter 同步失败: ' + sc.syncResult.error);
+              showError('OpenRouter 同步失败：' + sc.syncResult.error);
             }
           }
         } catch (err) {
           showError(err instanceof Error ? err.message : String(err));
         } finally {
           el.syncOpenrouterBtn.disabled = false;
-          el.syncOpenrouterBtn.textContent = '从 OpenRouter 同步';
-        }
-      });
-
-      document.getElementById('close-pricing-btn').addEventListener('click', () => {
-        el.pricingModal.classList.remove('open');
-      });
-
-      el.pricingModal.addEventListener('click', (e) => {
-        if (e.target === el.pricingModal) {
-          el.pricingModal.classList.remove('open');
+          el.syncOpenrouterBtn.textContent = '同步 OpenRouter';
         }
       });
 
       el.pricingList.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
-        const row = btn.closest('.pricing-row');
-        if (!row) return;
-        const modelKey = row.getAttribute('data-key') || '';
+        const card = btn.closest('.pricing-card');
+        if (!card) return;
+        const modelKey = card.getAttribute('data-key') || '';
         const action = btn.getAttribute('data-action');
         if (!modelKey) return;
 
         showError('');
         btn.disabled = true;
+        const prevText = btn.textContent;
+        btn.textContent = action === 'save-price' ? '保存中...' : '恢复中...';
         try {
           if (action === 'reset-price') {
             const res = await callServerTool('save_model_pricing', {
@@ -1821,10 +3334,13 @@
               timeZone: state.hostTimeZone || undefined,
               selectedDate: state.selectedDate || undefined,
             });
-            if (res && res.structuredContent) applyBundle(res.structuredContent);
+            if (res && res.structuredContent) {
+              overviewRequestSeq += 1;
+              applyBundle(res.structuredContent);
+            }
           } else if (action === 'save-price') {
             const getNum = (field) => {
-              const inp = row.querySelector(`input[data-field="${field}"]`);
+              const inp = card.querySelector(`input[data-field="${field}"]`);
               return inp ? Number(inp.value) : NaN;
             };
             const inputPerM = getNum('input');
@@ -1846,15 +3362,20 @@
               timeZone: state.hostTimeZone || undefined,
               selectedDate: state.selectedDate || undefined,
             });
-            if (res && res.structuredContent) applyBundle(res.structuredContent);
+            if (res && res.structuredContent) {
+              overviewRequestSeq += 1;
+              applyBundle(res.structuredContent);
+            }
           }
         } catch (err) {
           showError(err instanceof Error ? err.message : String(err));
         } finally {
           btn.disabled = false;
+          btn.textContent = prevText;
         }
       });
 
+      // Lifecycle & Quiet Auto-Refresh
       window.addEventListener('resize', () => {
         if (state.overview) renderChart();
       });
@@ -1902,7 +3423,10 @@
         }
       });
 
-      document.addEventListener('pointerdown', () => {
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target && typeof e.target.closest === 'function' && e.target.closest('#range-group, #refresh-btn')) {
+          return;
+        }
         if (isViewVisible()) {
           void triggerQuietRefresh(2000);
         }
@@ -1941,7 +3465,7 @@
 
         if (msg.id === 1) {
           if (msg.error) {
-            showError('MCP 初始化失败: ' + (msg.error.message || '未知错误'));
+            showError('MCP 初始化失败：' + (msg.error.message || '未知错误'));
             return;
           }
           const result = msg.result || {};
@@ -1997,7 +3521,7 @@
         id: 1,
         method: 'ui/initialize',
         params: {
-          appInfo: { name: 'agy-monitor-daily', version: '0.2.0' },
+          appInfo: { name: 'agy-monitor-daily', version: '0.3.0' },
           appCapabilities: {},
           protocolVersion: '2026-01-26',
         },

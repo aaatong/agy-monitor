@@ -27,20 +27,21 @@
   --agy-primary-fg: var(--primary-foreground, #ffffff);
   --agy-error: var(--error, #cb3d3d);
   --agy-code-fg: var(--code-foreground, inherit);
-  /* Semantic status hues (reserved for live dots and real threshold pressure) */
-  --agy-success: #63984f;
-  --agy-warning: #bca136;
-  /* Restrained token breakdown palette */
-  --agy-token-cache: #1d8f6a;
-  --agy-token-cache-write: #c88a1e;
-  --agy-token-input: var(--agy-primary);
-  --agy-token-output: #7c5ce6;
-  /* Model breakdown palette (inherits host --chart-* tokens when available) */
-  --agy-model-1: var(--chart-1, var(--agy-primary));
-  --agy-model-2: var(--chart-2, var(--agy-token-cache));
-  --agy-model-3: var(--chart-3, var(--agy-token-output));
-  --agy-model-4: var(--chart-4, var(--agy-token-cache-write));
-  --agy-model-5: var(--chart-5, var(--agy-muted));
+  /* Semantic status hues (synced with daily usage bright palette) */
+  --agy-success: #28b88a;
+  --agy-warning: #e09b1f;
+  /* Bright, fresh token breakdown palette (synced with daily usage) */
+  --agy-token-cache: #34c798;
+  --agy-token-cache-write: #f3b133;
+  --agy-token-input: #5aa9ff;
+  --agy-token-output: #ff7854;
+  /* Lively, airy model breakdown palette (bright warm anchor for top models) */
+  --agy-model-1: #ff7854;
+  --agy-model-2: #f3b133;
+  --agy-model-3: #34c798;
+  --agy-model-4: #5aa9ff;
+  --agy-model-5: #a58bff;
+  --agy-model-6: #cbd5e1;
   /* Derived tints */
   --agy-canvas: color-mix(in srgb, var(--agy-fg) 4%, var(--agy-bg));
   --agy-hover: color-mix(in srgb, var(--agy-fg) 5%, transparent);
@@ -77,13 +78,19 @@
   --agy-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
   --agy-primary: var(--primary, #4da3e8);
   --agy-primary-fg: var(--primary-foreground, #ffffff);
-  --agy-error: var(--error, #e06c75);
-  --agy-success: #7aae66;
-  --agy-warning: #cab43e;
-  --agy-token-cache: #3fb98f;
-  --agy-token-cache-write: #e0a938;
-  --agy-token-input: var(--agy-primary);
-  --agy-token-output: #a78bfa;
+  --agy-error: var(--error, #f06d6d);
+  --agy-success: #44d4a6;
+  --agy-warning: #f7bf4f;
+  --agy-token-cache: #44d4a6;
+  --agy-token-cache-write: #f7bf4f;
+  --agy-token-input: #6cb4ff;
+  --agy-token-output: #ff8566;
+  --agy-model-1: #ff8566;
+  --agy-model-2: #f7bf4f;
+  --agy-model-3: #44d4a6;
+  --agy-model-4: #6cb4ff;
+  --agy-model-5: #b29cff;
+  --agy-model-6: #64748b;
   --agy-canvas: color-mix(in srgb, #000000 18%, var(--agy-bg));
   --agy-hover: color-mix(in srgb, var(--agy-fg) 6%, transparent);
   --agy-press: color-mix(in srgb, var(--agy-fg) 11%, transparent);

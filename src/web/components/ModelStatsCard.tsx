@@ -13,6 +13,7 @@ const MODEL_COLORS = [
   'var(--agy-model-3)',
   'var(--agy-model-4)',
   'var(--agy-model-5)',
+  'var(--agy-model-6)',
 ];
 
 export function ModelStatsCard({

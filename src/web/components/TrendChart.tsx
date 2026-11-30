@@ -87,7 +87,7 @@ export function TrendChart({ history, limitTokens }: TrendChartProps) {
     ? 'var(--agy-primary)'
     : isSpeed
       ? 'var(--agy-token-output)'
-      : 'var(--agy-fg-2)';
+      : 'var(--agy-token-cache)';
   const safeLimit = limitTokens > 0 ? limitTokens : 256_000;
 
   const SVG_W = box.width;

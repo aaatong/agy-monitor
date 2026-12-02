@@ -20,25 +20,42 @@ const compiledPatterns = config.patterns.map((entry) => ({
   limit: entry.limit,
 }));
 
-const TIER_SUFFIXES = new Set(['high', 'medium', 'low', 'fast', 'lite', 'mini', 'thinking']);
+const EFFORT_AND_ROUTING_SUFFIXES = new Set([
+  'xhigh',
+  'high',
+  'medium',
+  'low',
+  'minimal',
+  'thinking',
+  'reasoning',
+  'tiered',
+  'default',
+  'standard',
+]);
 
 export function normalizeModelKey(model: string): string {
   return model.trim().toLowerCase();
 }
 
 export function formatModelDisplayName(model: string): string {
-  const trimmed = model.trim();
-  if (!trimmed || trimmed === 'unknown') return 'Unknown Model';
+  let trimmed = (model || '').trim();
+  if (!trimmed || trimmed.toLowerCase() === 'unknown') return 'Unknown Model';
+
+  const parenMatch = trimmed.match(/\s*\(([^()]+)\)\s*$/);
+  if (parenMatch) {
+    const candidateTag = parenMatch[1]!.trim().toLowerCase();
+    if (EFFORT_AND_ROUTING_SUFFIXES.has(candidateTag)) {
+      trimmed = trimmed.slice(0, parenMatch.index).trim();
+    }
+  }
 
   // Strip trailing YYYYMMDD date suffix if present
   const withoutDate = trimmed.replace(/-\d{8}$/, '');
-  const parts = withoutDate.split(/[-_]+/).filter(Boolean);
-  if (parts.length === 0) return trimmed;
+  const parts = withoutDate.split(/[\s_-]+/).filter(Boolean);
+  if (parts.length === 0) return (model || '').trim();
 
-  let tierSuffix: string | null = null;
-  if (parts.length > 2 && TIER_SUFFIXES.has(parts[parts.length - 1]!.toLowerCase())) {
-    const rawTier = parts.pop()!;
-    tierSuffix = rawTier.charAt(0).toUpperCase() + rawTier.slice(1).toLowerCase();
+  while (parts.length > 2 && EFFORT_AND_ROUTING_SUFFIXES.has(parts[parts.length - 1]!.toLowerCase())) {
+    parts.pop();
   }
 
   const formattedParts = parts.map((part) => {
@@ -49,8 +66,23 @@ export function formatModelDisplayName(model: string): string {
     return part.charAt(0).toUpperCase() + part.slice(1);
   });
 
-  const base = formattedParts.join(' ');
-  return tierSuffix ? `${base} (${tierSuffix})` : base;
+  return formattedParts.join(' ');
+}
+
+function modelSlugRank(model: string): [number, number, number] {
+  const trimmed = (model || '').trim();
+  const isSlug = Boolean(trimmed) && trimmed.toLowerCase() !== 'unknown' && !/\s/.test(trimmed);
+  const tokens = trimmed.toLowerCase().split(/[\s_-]+/).filter(Boolean);
+  const noRouting =
+    isSlug && !tokens.some((tok) => tok === 'tiered' || tok === 'default' || tok === 'standard');
+  const noEffort = isSlug && !tokens.some((tok) => EFFORT_AND_ROUTING_SUFFIXES.has(tok));
+  return [isSlug ? 1 : 0, noRouting ? 1 : 0, noEffort ? 1 : 0];
+}
+
+export function isPreferredModelSlug(candidate: string, current: string): boolean {
+  const [c0, c1, c2] = modelSlugRank(candidate);
+  const [r0, r1, r2] = modelSlugRank(current);
+  return c0 > r0 || (c0 === r0 && (c1 > r1 || (c1 === r1 && c2 > r2)));
 }
 
 export function loadUserModelLimits(pluginDataDir: string): Record<string, number> {

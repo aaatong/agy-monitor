@@ -423,11 +423,11 @@ describe('SqliteMetricsStore & SessionTreeManager integration', () => {
     expect(mainMetrics.contextWindow?.lastThinkingTokens).toBe(320);
     expect(mainMetrics.performance?.displayTps).toBe(250);
     expect(mainMetrics.history[0]?.tps).toBe(250);
-    expect(mainMetrics.history[0]?.modelDisplayName).toBe('Gemini 4 Neon (High)');
+    expect(mainMetrics.history[0]?.modelDisplayName).toBe('Gemini 4 Neon');
     expect(mainMetrics.modelBreakdown).toEqual([
       {
         model: 'gemini-4-neon-high',
-        modelDisplayName: 'Gemini 4 Neon (High)',
+        modelDisplayName: 'Gemini 4 Neon',
         requestCount: 1,
         inputTokens: 1000,
         cacheReadTokens: 9000,
@@ -450,7 +450,7 @@ describe('SqliteMetricsStore & SessionTreeManager integration', () => {
     expect(allMetrics.modelBreakdown).toEqual([
       {
         model: 'gemini-4-neon-high',
-        modelDisplayName: 'Gemini 4 Neon (High)',
+        modelDisplayName: 'Gemini 4 Neon',
         requestCount: 2,
         inputTokens: 1500,
         cacheReadTokens: 11000,

@@ -78,9 +78,17 @@ describe('models', () => {
   });
 
   it('formats display names cleanly', () => {
-    expect(formatModelDisplayName('gemini-4-neon-high')).toBe('Gemini 4 Neon (High)');
-    expect(formatModelDisplayName('gemini-4-hydrogen-medium')).toBe('Gemini 4 Hydrogen (Medium)');
+    expect(formatModelDisplayName('gemini-4-neon-high')).toBe('Gemini 4 Neon');
+    expect(formatModelDisplayName('gemini-4-neon-xhigh')).toBe('Gemini 4 Neon');
+    expect(formatModelDisplayName('Gemini 4 Neon Xhigh')).toBe('Gemini 4 Neon');
+    expect(formatModelDisplayName('gemini-4-hydrogen-medium')).toBe('Gemini 4 Hydrogen');
+    expect(formatModelDisplayName('gemini-4-hydrogen-tiered-high')).toBe('Gemini 4 Hydrogen');
+    expect(formatModelDisplayName('Gemini 4 Hydrogen Tiered (High)')).toBe('Gemini 4 Hydrogen');
+    expect(formatModelDisplayName('gemini-4-hydrogen-tiered')).toBe('Gemini 4 Hydrogen');
+    expect(formatModelDisplayName('Gemini 3.8 Flash (Medium)')).toBe('Gemini 3.8 Flash');
+    expect(formatModelDisplayName('gemini-3.5-flash-lite-low')).toBe('Gemini 3.5 Flash Lite');
     expect(formatModelDisplayName('claude-sonnet-4-20250514')).toBe('Claude Sonnet 4');
     expect(formatModelDisplayName('gpt-4o')).toBe('GPT 4o');
+    expect(formatModelDisplayName('o4-mini')).toBe('o4 Mini');
   });
 });

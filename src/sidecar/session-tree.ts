@@ -12,7 +12,7 @@ import type {
   TokenTotals,
   TurnHistoryPoint,
 } from '../shared/types.js';
-import { formatModelDisplayName, resolveModelLimit } from './models.js';
+import { formatModelDisplayName, isPreferredModelSlug, resolveModelLimit } from './models.js';
 import type { ParsedGenMetadata } from './protobuf.js';
 import {
   computeSpeedStats,
@@ -181,10 +181,6 @@ function enrichTurnsWithSqlite(
   });
 }
 
-function isSlugLikeModel(rawModel: string): boolean {
-  return Boolean(rawModel) && rawModel !== 'unknown' && !/\s/.test(rawModel);
-}
-
 function buildModelBreakdown(
   convIds: string[],
   transcripts: Map<string, ParsedTranscriptState>,
@@ -243,7 +239,7 @@ function buildModelBreakdown(
           ttftCount: 0,
         };
         buckets.set(groupKey, b);
-      } else if (!isSlugLikeModel(b.model) && isSlugLikeModel(rawModel)) {
+      } else if (isPreferredModelSlug(rawModel, b.model)) {
         b.model = rawModel;
       }
 

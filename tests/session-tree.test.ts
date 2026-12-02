@@ -444,7 +444,7 @@ describe('session-tree', () => {
     expect(mainMetrics.modelBreakdown).toEqual([
       {
         model: 'gemini-4-neon-high',
-        modelDisplayName: 'Gemini 4 Neon (High)',
+        modelDisplayName: 'Gemini 4 Neon',
         requestCount: 1,
         inputTokens: 5_000,
         cacheReadTokens: 15_000,
@@ -485,7 +485,7 @@ describe('session-tree', () => {
       },
       {
         model: 'gemini-4-neon-high',
-        modelDisplayName: 'Gemini 4 Neon (High)',
+        modelDisplayName: 'Gemini 4 Neon',
         requestCount: 1,
         inputTokens: 5_000,
         cacheReadTokens: 15_000,

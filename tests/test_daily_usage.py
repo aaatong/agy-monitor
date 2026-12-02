@@ -188,7 +188,29 @@ class TestProtobufDecoder(unittest.TestCase):
 
 class TestPricing(unittest.TestCase):
     def test_display_name_parity(self) -> None:
-        self.assertEqual(format_model_display_name("gemini-4-neon-high"), "Gemini 4 Neon (High)")
+        self.assertEqual(format_model_display_name("gemini-4-neon-high"), "Gemini 4 Neon")
+        self.assertEqual(format_model_display_name("gemini-4-neon-xhigh"), "Gemini 4 Neon")
+        self.assertEqual(format_model_display_name("Gemini 4 Neon Xhigh"), "Gemini 4 Neon")
+        self.assertEqual(
+            format_model_display_name("gemini-4-hydrogen-tiered-high"),
+            "Gemini 4 Hydrogen",
+        )
+        self.assertEqual(
+            format_model_display_name("Gemini 4 Hydrogen Tiered (High)"),
+            "Gemini 4 Hydrogen",
+        )
+        self.assertEqual(
+            format_model_display_name("gemini-4-hydrogen-tiered"),
+            "Gemini 4 Hydrogen",
+        )
+        self.assertEqual(
+            format_model_display_name("Gemini 3.8 Flash (Medium)"),
+            "Gemini 3.8 Flash",
+        )
+        self.assertEqual(
+            format_model_display_name("gemini-3.5-flash-lite-low"),
+            "Gemini 3.5 Flash Lite",
+        )
         self.assertEqual(format_model_display_name("claude-sonnet-4-20250514"), "Claude Sonnet 4")
         self.assertEqual(format_model_display_name("gpt-4.1"), "GPT 4.1")
         self.assertEqual(format_model_display_name("o4-mini"), "o4 Mini")
@@ -340,16 +362,21 @@ class TestPricing(unittest.TestCase):
             self.assertEqual(tiered_slug["source"], "openrouter")
             self.assertEqual(tiered_slug["openrouterId"], "google/gemini-4-hydrogen")
 
+            xhigh_slug = resolve_model_pricing("gemini-4-neon-xhigh", {}, index)
+            self.assertEqual(xhigh_slug["source"], "openrouter")
+            self.assertEqual(xhigh_slug["openrouterId"], "google/gemini-4-neon")
+            self.assertEqual(xhigh_slug["pricingKey"], "gemini 4 neon")
+
             o4_disp = resolve_model_pricing("o4 (Mini)", {}, index)
             self.assertEqual(o4_disp["openrouterId"], "openai/o4-mini")
 
-            # Custom overrides OpenRouter; reset restores OpenRouter
+            # Custom overrides OpenRouter (both canonical & legacy effort key); reset restores OpenRouter
             save_custom_pricing(
                 data_dir,
                 "gemini 4 neon (high)",
                 {"input": 10.0, "cacheWrite": 12.0, "cacheRead": 1.0, "output": 30.0},
             )
-            custom = resolve_model_pricing("gemini-4-neon-high", load_custom_pricing(data_dir), index)
+            custom = resolve_model_pricing("gemini-4-neon-xhigh", load_custom_pricing(data_dir), index)
             self.assertEqual(custom["source"], "custom")
             self.assertEqual(custom["input"], 10.0)
             self.assertEqual(custom["openrouterId"], "google/gemini-4-neon")
@@ -358,7 +385,7 @@ class TestPricing(unittest.TestCase):
             self.assertAlmostEqual(cost, 5.9, places=6)
             self.assertAlmostEqual(savings, 8.6, places=6)
 
-            reset_custom_pricing(data_dir, "gemini 4 neon (high)")
+            reset_custom_pricing(data_dir, "gemini 4 neon")
             after_reset = resolve_model_pricing(
                 "gemini-4-neon-high",
                 load_custom_pricing(data_dir),
@@ -664,6 +691,92 @@ class TestUsageAggregator(unittest.TestCase):
             self.assertEqual(second["pricingStatus"]["source"], "openrouter")
             self.assertEqual(second["modelBreakdown"][0]["pricingSource"], "openrouter")
 
+    def test_merges_tiered_suffix_into_canonical_model(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app_dir = root / "app"
+            data_dir = root / "data"
+
+            c_tiered = "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"
+            c_clean = "ffffffff-ffff-ffff-ffff-ffffffffffff"
+            c_medium = "99999999-9999-9999-9999-999999999999"
+            _write_transcript(
+                app_dir,
+                c_tiered,
+                [
+                    {"type": "USER_INPUT", "step_index": 0, "content": "Tiered run"},
+                    {
+                        "type": "PLANNER_RESPONSE",
+                        "step_index": 1,
+                        "created_at": "2026-11-30T10:00:00Z",
+                        "model": "gemini-4-hydrogen-tiered-high",
+                        "input_tokens": 100,
+                        "cache_read_tokens": 200,
+                        "output_tokens": 50,
+                    },
+                ],
+            )
+            _write_transcript(
+                app_dir,
+                c_clean,
+                [
+                    {"type": "USER_INPUT", "step_index": 0, "content": "Clean run"},
+                    {
+                        "type": "PLANNER_RESPONSE",
+                        "step_index": 1,
+                        "created_at": "2026-11-30T11:00:00Z",
+                        "model": "gemini-4-hydrogen-high",
+                        "input_tokens": 300,
+                        "cache_read_tokens": 400,
+                        "output_tokens": 100,
+                    },
+                ],
+            )
+            _write_transcript(
+                app_dir,
+                c_medium,
+                [
+                    {"type": "USER_INPUT", "step_index": 0, "content": "Medium run"},
+                    {
+                        "type": "PLANNER_RESPONSE",
+                        "step_index": 1,
+                        "created_at": "2026-11-30T12:00:00Z",
+                        "model": "gemini-4-hydrogen-medium",
+                        "input_tokens": 50,
+                        "cache_read_tokens": 100,
+                        "output_tokens": 25,
+                    },
+                ],
+            )
+
+            agg = DailyUsageAggregator(
+                app_data_dir=app_dir,
+                data_dir=data_dir,
+                openrouter_fetcher=lambda: {
+                    "google/gemini-4-hydrogen": {
+                        "input": 1.5,
+                        "cacheWrite": 1.5,
+                        "cacheRead": 0.075,
+                        "output": 7.5,
+                    }
+                },
+            )
+            agg.refresh_openrouter_pricing()
+            usage = agg.get_daily_usage(range_key="all", tz_name="Asia/Shanghai", force_refresh=True)
+            self.assertEqual(len(usage["modelBreakdown"]), 1)
+            entry = usage["modelBreakdown"][0]
+            self.assertEqual(entry["modelDisplayName"], "Gemini 4 Hydrogen")
+            self.assertIn(entry["model"], {"gemini-4-hydrogen-high", "gemini-4-hydrogen-medium"})
+            self.assertEqual(entry["totalTokens"], 1325)
+
+            detail = agg.get_day_detail("2026-11-30", tz_name="Asia/Shanghai")
+            self.assertEqual(len(detail["modelBreakdown"]), 1)
+            self.assertEqual(detail["modelBreakdown"][0]["modelDisplayName"], "Gemini 4 Hydrogen")
+            self.assertIn(detail["modelBreakdown"][0]["model"], {"gemini-4-hydrogen-high", "gemini-4-hydrogen-medium"})
+            self.assertEqual(detail["modelBreakdown"][0]["totalTokens"], 1325)
+            if agg._openrouter_thread is not None:
+                agg._openrouter_thread.join(timeout=2.0)
+
 
 class TestDailyUsageMcpServerStdio(unittest.TestCase):
     def test_stdio_protocol_tools_and_resources(self) -> None:
@@ -817,7 +930,7 @@ class TestDailyUsageMcpServerStdio(unittest.TestCase):
 
             price_sc = resps[8]["result"]["structuredContent"]
             neon_cat = next(
-                c for c in price_sc["overview"]["pricingCatalog"] if c["pricingKey"] == "gemini 4 neon (high)"
+                c for c in price_sc["overview"]["pricingCatalog"] if c["pricingKey"] == "gemini 4 neon"
             )
             self.assertEqual(neon_cat["source"], "custom")
             self.assertEqual(neon_cat["rates"]["input"], 4.0)

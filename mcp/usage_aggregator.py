@@ -19,6 +19,7 @@ from pricing import (
     OpenRouterPricingIndex,
     estimate_cost,
     format_model_display_name,
+    is_preferred_model_slug,
     load_custom_pricing,
     load_openrouter_cache,
     normalize_pricing_key,
@@ -909,9 +910,9 @@ class DailyUsageAggregator:
                 if pkey not in seen:
                     seen[pkey] = (display, raw_model)
                 else:
-                    # Prefer slug-like sample model
+                    # Prefer clean slug-like sample model
                     prev_disp, prev_raw = seen[pkey]
-                    if (" " in prev_raw or prev_raw == "unknown") and (" " not in raw_model and raw_model != "unknown"):
+                    if is_preferred_model_slug(raw_model, prev_raw):
                         seen[pkey] = (prev_disp, raw_model)
 
         catalog: list[dict[str, Any]] = []
@@ -1055,7 +1056,7 @@ class DailyUsageAggregator:
                         "openrouterId": rates.get("openrouterId"),
                     }
                     dmods[pkey] = mb
-                elif (" " in mb["model"] or mb["model"] == "unknown") and (" " not in raw_model and raw_model != "unknown"):
+                elif is_preferred_model_slug(raw_model, mb["model"]):
                     mb["model"] = raw_model
 
                 mb["requestCount"] += reqs
@@ -1127,6 +1128,8 @@ class DailyUsageAggregator:
                         "openrouterId": mb.get("openrouterId"),
                     }
                     range_models[pkey] = rm
+                elif is_preferred_model_slug(mb["model"], rm["model"]):
+                    rm["model"] = mb["model"]
                 rm["requestCount"] += mb["requestCount"]
                 rm["inputTokens"] += mb["inputTokens"]
                 rm["cacheWriteTokens"] += mb["cacheWriteTokens"]
@@ -1444,7 +1447,7 @@ class DailyUsageAggregator:
                         "openrouterId": rates.get("openrouterId"),
                     }
                     models_acc[pkey] = mb
-                elif (" " in mb["model"] or mb["model"] == "unknown") and (" " not in raw_model and raw_model != "unknown"):
+                elif is_preferred_model_slug(raw_model, mb["model"]):
                     mb["model"] = raw_model
 
                 mb["requestCount"] += reqs

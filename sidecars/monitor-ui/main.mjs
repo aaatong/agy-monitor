@@ -52,20 +52,36 @@ var compiledPatterns = config.patterns.map((entry) => ({
   regex: new RegExp(entry.pattern, "i"),
   limit: entry.limit
 }));
-var TIER_SUFFIXES = /* @__PURE__ */ new Set(["high", "medium", "low", "fast", "lite", "mini", "thinking"]);
+var EFFORT_AND_ROUTING_SUFFIXES = /* @__PURE__ */ new Set([
+  "xhigh",
+  "high",
+  "medium",
+  "low",
+  "minimal",
+  "thinking",
+  "reasoning",
+  "tiered",
+  "default",
+  "standard"
+]);
 function normalizeModelKey(model) {
   return model.trim().toLowerCase();
 }
 function formatModelDisplayName(model) {
-  const trimmed = model.trim();
-  if (!trimmed || trimmed === "unknown") return "Unknown Model";
+  let trimmed = (model || "").trim();
+  if (!trimmed || trimmed.toLowerCase() === "unknown") return "Unknown Model";
+  const parenMatch = trimmed.match(/\s*\(([^()]+)\)\s*$/);
+  if (parenMatch) {
+    const candidateTag = parenMatch[1].trim().toLowerCase();
+    if (EFFORT_AND_ROUTING_SUFFIXES.has(candidateTag)) {
+      trimmed = trimmed.slice(0, parenMatch.index).trim();
+    }
+  }
   const withoutDate = trimmed.replace(/-\d{8}$/, "");
-  const parts = withoutDate.split(/[-_]+/).filter(Boolean);
-  if (parts.length === 0) return trimmed;
-  let tierSuffix = null;
-  if (parts.length > 2 && TIER_SUFFIXES.has(parts[parts.length - 1].toLowerCase())) {
-    const rawTier = parts.pop();
-    tierSuffix = rawTier.charAt(0).toUpperCase() + rawTier.slice(1).toLowerCase();
+  const parts = withoutDate.split(/[\s_-]+/).filter(Boolean);
+  if (parts.length === 0) return (model || "").trim();
+  while (parts.length > 2 && EFFORT_AND_ROUTING_SUFFIXES.has(parts[parts.length - 1].toLowerCase())) {
+    parts.pop();
   }
   const formattedParts = parts.map((part) => {
     const lower = part.toLowerCase();
@@ -74,8 +90,20 @@ function formatModelDisplayName(model) {
     if (lower === "o3" || lower === "o4" || lower === "o1") return lower;
     return part.charAt(0).toUpperCase() + part.slice(1);
   });
-  const base = formattedParts.join(" ");
-  return tierSuffix ? `${base} (${tierSuffix})` : base;
+  return formattedParts.join(" ");
+}
+function modelSlugRank(model) {
+  const trimmed = (model || "").trim();
+  const isSlug = Boolean(trimmed) && trimmed.toLowerCase() !== "unknown" && !/\s/.test(trimmed);
+  const tokens = trimmed.toLowerCase().split(/[\s_-]+/).filter(Boolean);
+  const noRouting = isSlug && !tokens.some((tok) => tok === "tiered" || tok === "default" || tok === "standard");
+  const noEffort = isSlug && !tokens.some((tok) => EFFORT_AND_ROUTING_SUFFIXES.has(tok));
+  return [isSlug ? 1 : 0, noRouting ? 1 : 0, noEffort ? 1 : 0];
+}
+function isPreferredModelSlug(candidate, current) {
+  const [c0, c1, c2] = modelSlugRank(candidate);
+  const [r0, r1, r2] = modelSlugRank(current);
+  return c0 > r0 || c0 === r0 && (c1 > r1 || c1 === r1 && c2 > r2);
 }
 function loadUserModelLimits(pluginDataDir) {
   const filePath = path.join(pluginDataDir, "user-models.json");
@@ -1055,9 +1083,6 @@ function enrichTurnsWithSqlite(turns, sql) {
     };
   });
 }
-function isSlugLikeModel(rawModel) {
-  return Boolean(rawModel) && rawModel !== "unknown" && !/\s/.test(rawModel);
-}
 function buildModelBreakdown(convIds, transcripts, sqliteMetrics, fallbackModel) {
   const buckets = /* @__PURE__ */ new Map();
   for (const id of convIds) {
@@ -1087,7 +1112,7 @@ function buildModelBreakdown(convIds, transcripts, sqliteMetrics, fallbackModel)
           ttftCount: 0
         };
         buckets.set(groupKey, b);
-      } else if (!isSlugLikeModel(b.model) && isSlugLikeModel(rawModel)) {
+      } else if (isPreferredModelSlug(rawModel, b.model)) {
         b.model = rawModel;
       }
       b.requestCount += 1;

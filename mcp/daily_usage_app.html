@@ -1797,7 +1797,7 @@
     <section class="plate" aria-label="区间模型账单">
       <div class="ledger-head">
         <div class="stage-title-group">
-          <h2 class="section-title">区间模型账单</h2>
+          <h2 class="section-title" id="ledger-title">区间模型账单</h2>
           <span class="section-hint" id="ledger-subtitle">点击表头排序，点击费率标签可直接调整该模型单价</span>
         </div>
         <button type="button" class="btn btn-sm" id="ledger-pricing-btn">管理全部费率</button>
@@ -1911,6 +1911,7 @@
         dayModelsList: document.getElementById('day-models-list'),
         daySessionsList: document.getElementById('day-sessions-list'),
         rangeModelTable: document.getElementById('range-model-table'),
+        ledgerTitle: document.getElementById('ledger-title'),
         ledgerSubtitle: document.getElementById('ledger-subtitle'),
         footLeft: document.getElementById('foot-left'),
         footRight: document.getElementById('foot-right'),
@@ -2783,9 +2784,9 @@
           const dayTokSum = Math.max(dt.totalTokens || 0, 1);
           const colorMap = ov ? getModelColorMap(ov) : new Map();
           el.dayModelsList.innerHTML = dayModels
-            .map((m, idx) => {
+            .map((m) => {
               const sharePct = (m.totalTokens / dayTokSum) * 100;
-              const color = colorMap.get(m.modelDisplayName) || MODEL_COLORS[idx % 5];
+              const color = colorMap.get(m.modelDisplayName) || MODEL_COLORS[5];
               const thinkNote = m.thinkingTokens > 0 && m.outputTokens > 0
                 ? `（思考 ${Math.round((m.thinkingTokens / m.outputTokens) * 100)}%）`
                 : '';
@@ -2868,6 +2869,10 @@
       function renderRangeModelTable() {
         const ov = state.overview;
         if (!ov) return;
+        const rt = ov.rangeTotals || {};
+        const rangeLabel = RANGE_LABELS[ov.range] || '区间';
+        el.ledgerTitle.textContent = `${rangeLabel}模型账单`;
+
         const models = [...(ov.modelBreakdown || [])];
         if (models.length === 0) {
           el.rangeModelTable.innerHTML = '<div class="empty-state">当前时间范围内暂无模型用量记录</div>';
@@ -2886,7 +2891,6 @@
           return (b.totalTokens - a.totalTokens);
         });
 
-        const rt = ov.rangeTotals || {};
         const totalTokAll = Math.max(rt.totalTokens || 0, 1);
         const colorMap = getModelColorMap(ov);
 
@@ -2914,9 +2918,9 @@
           .join('');
 
         const rowsHtml = models
-          .map((m, idx) => {
+          .map((m) => {
             const sharePct = (m.totalTokens / totalTokAll) * 100;
-            const color = colorMap.get(m.modelDisplayName) || MODEL_COLORS[idx % 5];
+            const color = colorMap.get(m.modelDisplayName) || MODEL_COLORS[5];
             const srcTag = m.pricingSource === 'custom'
               ? '自定义'
               : m.pricingSource === 'openrouter'
@@ -2967,7 +2971,7 @@
 
         const footHtml = `
           <tr class="tabular">
-            <td>合计（${models.length} 个模型）</td>
+            <td>${esc(rangeLabel)}合计（${models.length} 个模型）</td>
             <td>100%</td>
             <td>${fmtExact(rt.requestCount)}</td>
             <td>${fmtTok(rt.cacheReadTokens)}</td>

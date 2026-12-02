@@ -22,8 +22,19 @@ OPENROUTER_TTL_SEC = 86400
 OPENROUTER_RETRY_COOLDOWN_SEC = 300
 OPENROUTER_TIMEOUT_SEC = 6.0
 
-TIER_SUFFIXES = {"high", "medium", "low", "fast", "lite", "mini", "thinking"}
-OPENROUTER_STRIP_SUFFIXES = TIER_SUFFIXES | {"tiered", "reasoning", "default", "auto", "standard"}
+EFFORT_AND_ROUTING_SUFFIXES = {
+    "xhigh",
+    "high",
+    "medium",
+    "low",
+    "minimal",
+    "thinking",
+    "reasoning",
+    "tiered",
+    "default",
+    "standard",
+}
+OPENROUTER_STRIP_SUFFIXES = EFFORT_AND_ROUTING_SUFFIXES | {"auto"}
 RATE_KEYS = ("input", "cacheWrite", "cacheRead", "output")
 PREFERRED_VENDORS = (
     "google",
@@ -46,20 +57,24 @@ DEFAULT_RATES: dict[str, float] = {
 
 
 def format_model_display_name(model: str) -> str:
-    """Format a model identifier into a concise display name (mirrors models.ts)."""
+    """Format a model identifier into a concise canonical base name (mirrors models.ts)."""
     trimmed = (model or "").strip()
     if not trimmed or trimmed.lower() == "unknown":
         return "Unknown Model"
 
-    without_date = re.sub(r"-\d{8}$", "", trimmed)
-    parts = [p for p in re.split(r"[-_]+", without_date) if p]
-    if not parts:
-        return trimmed
+    paren_match = re.search(r"\s*\(([^()]+)\)\s*$", trimmed)
+    if paren_match:
+        candidate_tag = paren_match.group(1).strip().lower()
+        if candidate_tag in EFFORT_AND_ROUTING_SUFFIXES:
+            trimmed = trimmed[: paren_match.start()].strip()
 
-    tier_suffix: str | None = None
-    if len(parts) > 2 and parts[-1].lower() in TIER_SUFFIXES:
-        raw_tier = parts.pop()
-        tier_suffix = raw_tier[0].upper() + raw_tier[1:].lower()
+    without_date = re.sub(r"-\d{8}$", "", trimmed)
+    parts = [p for p in re.split(r"[\s_-]+", without_date) if p]
+    if not parts:
+        return (model or "").strip()
+
+    while len(parts) > 2 and parts[-1].lower() in EFFORT_AND_ROUTING_SUFFIXES:
+        parts.pop()
 
     formatted_parts: list[str] = []
     for part in parts:
@@ -73,8 +88,21 @@ def format_model_display_name(model: str) -> str:
         else:
             formatted_parts.append(part[0].upper() + part[1:])
 
-    base = " ".join(formatted_parts)
-    return f"{base} ({tier_suffix})" if tier_suffix else base
+    return " ".join(formatted_parts)
+
+
+def _model_slug_rank(model: str) -> tuple[bool, bool, bool]:
+    trimmed = (model or "").strip()
+    is_slug = bool(trimmed) and trimmed.lower() != "unknown" and not re.search(r"\s", trimmed)
+    tokens = [tok for tok in re.split(r"[\s_-]+", trimmed.lower()) if tok]
+    no_routing = is_slug and not any(tok in {"tiered", "default", "standard"} for tok in tokens)
+    no_effort = is_slug and not any(tok in EFFORT_AND_ROUTING_SUFFIXES for tok in tokens)
+    return (is_slug, no_routing, no_effort)
+
+
+def is_preferred_model_slug(candidate: str, current: str) -> bool:
+    """Return True if candidate is a cleaner/more canonical model slug than current."""
+    return _model_slug_rank(candidate) > _model_slug_rank(current)
 
 
 def normalize_pricing_key(model: str) -> str:
@@ -118,8 +146,7 @@ def _atomic_write_json(target: Path, payload: dict[str, Any], compact: bool = Fa
         raise
 
 
-def load_custom_pricing(data_dir: Path) -> dict[str, dict[str, float]]:
-    """Load user-customized model pricing from `${PLUGIN_DATA}/model-pricing.json`."""
+def _load_raw_custom_pricing(data_dir: Path) -> dict[str, dict[str, float]]:
     file_path = data_dir / PRICING_FILENAME
     try:
         if not file_path.is_file():
@@ -139,12 +166,23 @@ def load_custom_pricing(data_dir: Path) -> dict[str, dict[str, float]]:
         return {}
 
 
+def load_custom_pricing(data_dir: Path) -> dict[str, dict[str, float]]:
+    """Load user-customized model pricing from `${PLUGIN_DATA}/model-pricing.json`."""
+    raw = _load_raw_custom_pricing(data_dir)
+    out = dict(raw)
+    for k, rates in raw.items():
+        norm_key = normalize_pricing_key(k)
+        if norm_key not in out and not (norm_key == "unknown model" and k != "unknown"):
+            out[norm_key] = rates
+    return out
+
+
 def save_custom_pricing(
     data_dir: Path,
     model_key: str,
     rates: dict[str, float],
 ) -> dict[str, dict[str, float]]:
-    """Persist custom rates for a model key atomically."""
+    """Persist custom rates for a canonical model key atomically."""
     key = (model_key or "").strip().lower()
     if not key:
         raise ValueError("modelKey must not be empty")
@@ -152,8 +190,14 @@ def save_custom_pricing(
     if validated is None:
         raise ValueError("Pricing rates must be finite numbers between 0 and 10000")
 
-    current = load_custom_pricing(data_dir)
-    current[key] = validated
+    norm_key = normalize_pricing_key(key)
+    canonical_key = key if (norm_key == "unknown model" and key != "unknown") else norm_key
+
+    current = _load_raw_custom_pricing(data_dir)
+    for existing in list(current.keys()):
+        if existing == key or normalize_pricing_key(existing) == canonical_key:
+            del current[existing]
+    current[canonical_key] = validated
     _atomic_write_json(data_dir / PRICING_FILENAME, current)
     return current
 
@@ -164,18 +208,18 @@ def reset_custom_pricing(
 ) -> dict[str, dict[str, float]]:
     """Remove custom rates for a model key so it falls back to OpenRouter/default pricing."""
     key = (model_key or "").strip().lower()
-    current = load_custom_pricing(data_dir)
+    current = _load_raw_custom_pricing(data_dir)
     if not key:
         return current
 
+    target_norm = normalize_pricing_key(key)
     removed = False
-    if key in current:
-        del current[key]
-        removed = True
-    alt_key = normalize_pricing_key(key)
-    if alt_key in current:
-        del current[alt_key]
-        removed = True
+    for existing in list(current.keys()):
+        if existing == key or (
+            target_norm != "unknown model" and normalize_pricing_key(existing) == target_norm
+        ):
+            del current[existing]
+            removed = True
 
     if removed:
         _atomic_write_json(data_dir / PRICING_FILENAME, current)

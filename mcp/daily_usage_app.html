@@ -2069,7 +2069,7 @@
 
         const ps = bundle.overview && bundle.overview.pricingStatus;
         if (ps && ps.syncing === true) {
-          if (pricingPollTimer === null && pricingPollAttempts < 6) {
+          if (pricingPollTimer === null && pricingPollAttempts < 30) {
             pricingPollAttempts += 1;
             pricingPollTimer = window.setTimeout(() => {
               pricingPollTimer = null;
@@ -2180,7 +2180,8 @@
 
         const ps = ov.pricingStatus || {};
         if (ps.modelCount > 0) {
-          el.footRight.textContent = `费率来源：自定义优先，OpenRouter 已同步 ${ps.modelCount} 个模型`;
+          const syncingTag = ps.syncing ? '（后台更新最新费率中...）' : '';
+          el.footRight.textContent = `费率来源：自定义优先，OpenRouter 已缓存 ${ps.modelCount} 个模型${syncingTag}`;
         } else if (ps.syncing) {
           el.footRight.textContent = '正在后台同步 OpenRouter 公开费率...';
         } else {

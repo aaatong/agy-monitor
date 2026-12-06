@@ -777,6 +777,101 @@ class TestUsageAggregator(unittest.TestCase):
             if agg._openrouter_thread is not None:
                 agg._openrouter_thread.join(timeout=2.0)
 
+    def test_stale_while_revalidate_uses_cache_then_updates_in_background(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app_dir = root / "app"
+            data_dir = root / "data"
+
+            cid = "abababab-abab-abab-abab-abababababab"
+            _write_transcript(
+                app_dir,
+                cid,
+                [
+                    {"type": "USER_INPUT", "step_index": 0, "content": "SWR check"},
+                    {
+                        "type": "PLANNER_RESPONSE",
+                        "step_index": 1,
+                        "created_at": "2026-12-06T08:00:00Z",
+                        "model": "gemini-4-neon-high",
+                        "input_tokens": 1_000_000,
+                        "cache_read_tokens": 0,
+                        "output_tokens": 0,
+                    },
+                ],
+            )
+
+            # Pre-seed fresh disk cache with rate = 2.0 / 1M
+            from pricing import load_openrouter_cache, save_openrouter_cache
+
+            save_openrouter_cache(
+                data_dir,
+                {
+                    "google/gemini-4-neon": {
+                        "input": 2.0,
+                        "cacheWrite": 2.0,
+                        "cacheRead": 0.2,
+                        "output": 10.0,
+                    }
+                },
+            )
+
+            fetch_calls = 0
+
+            def slow_updated_fetcher() -> dict[str, dict[str, float]]:
+                nonlocal fetch_calls
+                fetch_calls += 1
+                time.sleep(0.15)
+                return {
+                    "google/gemini-4-neon": {
+                        "input": 5.0,
+                        "cacheWrite": 5.0,
+                        "cacheRead": 0.5,
+                        "output": 20.0,
+                    }
+                }
+
+            agg = DailyUsageAggregator(
+                app_data_dir=app_dir,
+                data_dir=data_dir,
+                openrouter_fetcher=slow_updated_fetcher,
+            )
+
+            # Opening with revalidate_openrouter=True renders immediately from cached 2.0 rate
+            t0 = time.monotonic()
+            first = agg.get_daily_usage(
+                range_key="all",
+                force_refresh=False,
+                revalidate_openrouter=True,
+            )
+            elapsed = time.monotonic() - t0
+            self.assertLess(elapsed, 0.09)
+            self.assertTrue(first["pricingStatus"]["syncing"])
+            self.assertEqual(first["pricingStatus"]["source"], "openrouter")
+            self.assertAlmostEqual(first["modelBreakdown"][0]["estimatedCostUsd"], 2.0, places=4)
+
+            # Concurrent call while syncing must not spawn a second fetch
+            agg.get_daily_usage(range_key="all", force_refresh=False, revalidate_openrouter=True)
+
+            if agg._openrouter_thread is not None:
+                agg._openrouter_thread.join(timeout=2.0)
+
+            self.assertEqual(fetch_calls, 1)
+
+            # After background fetch completes, next query reflects updated 5.0 rate & disk cache
+            second = agg.get_daily_usage(
+                range_key="all",
+                force_refresh=False,
+                revalidate_openrouter=True,
+            )
+            self.assertFalse(second["pricingStatus"]["syncing"])
+            self.assertAlmostEqual(second["modelBreakdown"][0]["estimatedCostUsd"], 5.0, places=4)
+            # Cooldown prevents immediate re-fetch right after completion
+            self.assertEqual(fetch_calls, 1)
+
+            disk_cache = load_openrouter_cache(data_dir)
+            self.assertEqual(disk_cache["models"]["google/gemini-4-neon"]["input"], 5.0)
+
 
 class TestDailyUsageMcpServerStdio(unittest.TestCase):
     def test_stdio_protocol_tools_and_resources(self) -> None:

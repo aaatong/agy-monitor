@@ -39,6 +39,7 @@ CACHE_VERSION = 1
 TITLE_MAX_LEN = 60
 SYNC_THROTTLE_SEC = 1.5
 SLOT_SECONDS = 1800
+OPENROUTER_REVALIDATE_COOLDOWN_SEC = 30.0
 
 VALID_CONV_ID_RE = re.compile(r"^[0-9a-f-]{8,64}$", re.IGNORECASE)
 USER_REQUEST_RE = re.compile(r"<USER_REQUEST>\s*([\s\S]*?)\s*</USER_REQUEST>", re.IGNORECASE)
@@ -375,10 +376,11 @@ class DailyUsageAggregator:
         self._openrouter_fetched_ts = 0.0
         self._openrouter_last_error: str | None = None
         self._openrouter_last_fail_mono = 0.0
+        self._openrouter_last_attempt_mono = 0.0
 
     def _run_openrouter_bg(self, force: bool) -> None:
         try:
-            self._ensure_openrouter_pricing(force=force, blocking=True)
+            self._ensure_openrouter_pricing(force=force, blocking=True, _from_bg=True)
         except Exception:
             pass
         finally:
@@ -389,6 +391,8 @@ class DailyUsageAggregator:
         self,
         force: bool = False,
         blocking: bool = False,
+        revalidate: bool = False,
+        _from_bg: bool = False,
     ) -> dict[str, Any]:
         now_ts = time.time()
         now_mono = time.monotonic()
@@ -409,7 +413,11 @@ class DailyUsageAggregator:
                 and self._openrouter_fetched_ts > 0
                 and (now_ts - self._openrouter_fetched_ts) < OPENROUTER_TTL_SEC
             )
-            if not force and cache_fresh:
+            recently_revalidated = (
+                self._openrouter_last_attempt_mono > 0
+                and (now_mono - self._openrouter_last_attempt_mono) < OPENROUTER_REVALIDATE_COOLDOWN_SEC
+            )
+            if not force and cache_fresh and (not revalidate or recently_revalidated):
                 return {
                     "ok": True,
                     "modelCount": len(self._openrouter_models),
@@ -446,9 +454,11 @@ class DailyUsageAggregator:
             if not blocking:
                 if not self._openrouter_syncing:
                     self._openrouter_syncing = True
+                    self._openrouter_last_attempt_mono = now_mono
+                    bg_force = force or revalidate
                     t = threading.Thread(
                         target=self._run_openrouter_bg,
-                        args=(force,),
+                        args=(bg_force,),
                         name="agy-openrouter-sync",
                         daemon=True,
                     )
@@ -462,12 +472,22 @@ class DailyUsageAggregator:
                     "syncing": self._openrouter_syncing,
                 }
 
+            if not _from_bg:
+                self._openrouter_syncing = True
+                self._openrouter_last_attempt_mono = now_mono
+
         # Blocking network sync runs outside self._lock
-        res = sync_openrouter_pricing(
-            self.data_dir,
-            force=force,
-            fetcher=self._openrouter_fetcher,
-        )
+        try:
+            res = sync_openrouter_pricing(
+                self.data_dir,
+                force=force,
+                fetcher=self._openrouter_fetcher,
+            )
+        finally:
+            if not _from_bg:
+                with self._lock:
+                    self._openrouter_syncing = False
+
         with self._lock:
             models = res.get("models") or {}
             if models or not self._openrouter_models:
@@ -499,7 +519,7 @@ class DailyUsageAggregator:
         def _warmup() -> None:
             try:
                 self.sync(force=False)
-                self._ensure_openrouter_pricing(force=False, blocking=True)
+                self._ensure_openrouter_pricing(force=False, blocking=False, revalidate=True)
             except Exception:
                 pass
 
@@ -604,6 +624,7 @@ class DailyUsageAggregator:
 
         if turns:
             matched = _match_sqlite_items(turns, valid_items)
+            tried_step_ts = bool(step_timestamps)
             for idx, turn in enumerate(turns):
                 g = matched[idx]
                 ts_ms = _parse_iso_to_ms(turn.get("ts"))
@@ -615,7 +636,8 @@ class DailyUsageAggregator:
                 if ts_ms <= 0 and turn["stepIndex"] in step_timestamps:
                     ts_ms = step_timestamps[turn["stepIndex"]]
 
-                if ts_ms <= 0 and need_step_ts and not step_timestamps and db_path is not None and db_sig is not None:
+                if ts_ms <= 0 and need_step_ts and not tried_step_ts and db_path is not None and db_sig is not None:
+                    tried_step_ts = True
                     step_timestamps = read_step_timestamps(db_path)
                     if turn["stepIndex"] in step_timestamps:
                         ts_ms = step_timestamps[turn["stepIndex"]]
@@ -940,10 +962,15 @@ class DailyUsageAggregator:
         range_key: str = "30d",
         tz_name: str | None = None,
         force_refresh: bool = False,
+        revalidate_openrouter: bool = False,
     ) -> dict[str, Any]:
         """Aggregate global daily usage across all conversations for the requested range."""
         sync_info = self.sync(force=force_refresh)
-        self._ensure_openrouter_pricing(force=False, blocking=False)
+        self._ensure_openrouter_pricing(
+            force=False,
+            blocking=False,
+            revalidate=revalidate_openrouter,
+        )
         tz, tz_label = _resolve_tz(tz_name)
         custom_pricing = load_custom_pricing(self.data_dir)
 

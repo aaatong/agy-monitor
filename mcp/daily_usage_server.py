@@ -77,11 +77,13 @@ class DailyUsageMcpServer:
         tz_name: str | None = None,
         force_refresh: bool = False,
         selected_date: str | None = None,
+        revalidate_openrouter: bool = False,
     ) -> dict[str, Any]:
         overview = self.aggregator.get_daily_usage(
             range_key=range_key,
             tz_name=tz_name,
             force_refresh=force_refresh,
+            revalidate_openrouter=revalidate_openrouter,
         )
         target_date = (
             selected_date.strip()
@@ -311,7 +313,11 @@ class DailyUsageMcpServer:
         if name == OPEN_TOOL_NAME:
             range_key = args.get("range") if isinstance(args.get("range"), str) else "30d"
             tz_name = args.get("timeZone") if isinstance(args.get("timeZone"), str) else None
-            bundle = self._build_overview_bundle(range_key=range_key, tz_name=tz_name)
+            bundle = self._build_overview_bundle(
+                range_key=range_key,
+                tz_name=tz_name,
+                revalidate_openrouter=True,
+            )
             ov = bundle["overview"]
             today = ov["today"]
             rt = ov["rangeTotals"]
@@ -342,6 +348,7 @@ class DailyUsageMcpServer:
                 tz_name=tz_name,
                 force_refresh=force_refresh,
                 selected_date=selected_date,
+                revalidate_openrouter=force_refresh,
             )
             _send_result(
                 req_id,

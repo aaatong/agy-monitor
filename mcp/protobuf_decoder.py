@@ -3,11 +3,27 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import sqlite3
 from typing import Any
 
 ProtoValue = int | bytes
 ProtoFields = dict[int, ProtoValue]
+
+PBTXT_TITLE_RE = re.compile(rb'(?:^|[\s{])title\s*:\s*"((?:[^"\\]|\\.)*)"')
+_PBTXT_CHAR_ESCAPES = {
+    ord("a"): 7,
+    ord("b"): 8,
+    ord("f"): 12,
+    ord("n"): 10,
+    ord("r"): 13,
+    ord("t"): 9,
+    ord("v"): 11,
+    ord("\\"): 92,
+    ord('"'): 34,
+    ord("'"): 39,
+    ord("?"): 63,
+}
 
 
 def parse_proto(buf: bytes | bytearray | memoryview) -> ProtoFields:
@@ -257,6 +273,99 @@ def read_step_timestamps(db_path: Path) -> dict[int, int]:
         return out
     except (sqlite3.Error, OSError):
         return {}
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except sqlite3.Error:
+                pass
+
+
+def _unescape_pbtxt_bytes(raw: bytes) -> str:
+    """Decode protobuf text-format string escapes (octal, hex, char) into UTF-8 text."""
+    out = bytearray()
+    n = len(raw)
+    i = 0
+    while i < n:
+        b = raw[i]
+        if b != 92 or i + 1 >= n:  # not '\'
+            out.append(b)
+            i += 1
+            continue
+
+        nxt = raw[i + 1]
+        if 48 <= nxt <= 55:  # octal \000-\377 (1-3 digits)
+            end = min(n, i + 4)
+            j = i + 2
+            while j < end and 48 <= raw[j] <= 55:
+                j += 1
+            out.append(int(raw[i + 1 : j], 8) & 0xFF)
+            i = j
+        elif nxt in (120, 88) and i + 3 < n:  # \xHH or \XHH
+            hex_part = raw[i + 2 : i + 4]
+            try:
+                out.append(int(hex_part, 16))
+                i += 4
+                continue
+            except ValueError:
+                out.append(nxt)
+                i += 2
+        elif nxt in _PBTXT_CHAR_ESCAPES:
+            out.append(_PBTXT_CHAR_ESCAPES[nxt])
+            i += 2
+        else:
+            out.append(nxt)
+            i += 2
+
+    return out.decode("utf-8", errors="replace")
+
+
+def read_annotation_title(pbtxt_path: Path) -> str | None:
+    """Read `title` from an Antigravity `annotations/<id>.pbtxt` file, if present."""
+    try:
+        raw = pbtxt_path.read_bytes()
+    except OSError:
+        return None
+    match = PBTXT_TITLE_RE.search(raw)
+    if not match:
+        return None
+    text = _unescape_pbtxt_bytes(match.group(1))
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    return cleaned or None
+
+
+def read_conversation_summaries_titles(
+    db_path: Path,
+) -> dict[str, tuple[str, str]] | None:
+    """Read `(title, preview)` pairs keyed by `conversation_id` from `conversation_summaries.db`.
+
+    Returns `{}` when the DB file does not exist, or `None` on transient read/lock errors.
+    """
+    if not db_path.is_file():
+        return {}
+    conn: sqlite3.Connection | None = None
+    try:
+        conn = _connect_readonly(db_path)
+        try:
+            rows = conn.execute(
+                "SELECT conversation_id, title, preview FROM conversation_summaries"
+            ).fetchall()
+        except sqlite3.OperationalError:
+            rows = conn.execute(
+                "SELECT conversation_id, title, '' FROM conversation_summaries"
+            ).fetchall()
+
+        out: dict[str, tuple[str, str]] = {}
+        for cid, title, preview in rows:
+            if not cid:
+                continue
+            clean_title = re.sub(r"\s+", " ", str(title or "")).strip()
+            clean_preview = re.sub(r"\s+", " ", str(preview or "")).strip()
+            if clean_title or clean_preview:
+                out[str(cid)] = (clean_title, clean_preview)
+        return out
+    except (sqlite3.Error, OSError):
+        return None
     finally:
         if conn is not None:
             try:

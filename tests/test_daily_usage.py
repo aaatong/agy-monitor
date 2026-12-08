@@ -37,7 +37,9 @@ from protobuf_decoder import (  # noqa: E402
     extract_step_start_ms,
     parse_gen_metadata_row,
     parse_proto,
+    read_annotation_title,
     read_conversation_sqlite,
+    read_conversation_summaries_titles,
 )
 from usage_aggregator import DailyUsageAggregator  # noqa: E402
 
@@ -184,6 +186,75 @@ class TestProtobufDecoder(unittest.TestCase):
             self.assertEqual(len(res["validItems"]), 1)
             self.assertEqual(res["validItems"][0]["cacheWrite"], 2000)
             self.assertEqual(res["stepTimestamps"][1], 1795958874500)
+
+    def test_annotation_pbtxt_and_summaries_db_titles(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ann_dir = root / "annotations"
+            ann_dir.mkdir(parents=True, exist_ok=True)
+
+            p_ascii = ann_dir / "ascii.pbtxt"
+            p_ascii.write_text(
+                'title:"Daily Usage Slow Loading Diagnosis"  last_user_view_time:{seconds:100}',
+                encoding="utf-8",
+            )
+            self.assertEqual(read_annotation_title(p_ascii), "Daily Usage Slow Loading Diagnosis")
+
+            p_utf8 = ann_dir / "utf8.pbtxt"
+            p_utf8.write_text(
+                'title:"每日用量面板  \\"重设计\\"\\n"  plan_execute:true',
+                encoding="utf-8",
+            )
+            self.assertEqual(read_annotation_title(p_utf8), '每日用量面板 "重设计"')
+
+            p_octal = ann_dir / "octal.pbtxt"
+            # UTF-8 bytes of "测试": E6 B5 8B E8 AF 95 -> \346\265\213\350\257\225
+            p_octal.write_bytes(rb'title:"\346\265\213\350\257\225 Title"')
+            self.assertEqual(read_annotation_title(p_octal), "测试 Title")
+
+            p_empty = ann_dir / "empty.pbtxt"
+            p_empty.write_text('title:""  plan_execute:true', encoding="utf-8")
+            self.assertIsNone(read_annotation_title(p_empty))
+
+            p_none = ann_dir / "none.pbtxt"
+            p_none.write_text("last_user_view_time:{seconds:100}", encoding="utf-8")
+            self.assertIsNone(read_annotation_title(p_none))
+
+            self.assertIsNone(read_annotation_title(ann_dir / "missing.pbtxt"))
+
+            db_path = root / "conversation_summaries.db"
+            self.assertEqual(read_conversation_summaries_titles(db_path), {})
+
+            conn = sqlite3.connect(str(db_path))
+            try:
+                conn.execute(
+                    "CREATE TABLE conversation_summaries "
+                    "(conversation_id TEXT PRIMARY KEY, title TEXT NOT NULL DEFAULT '', preview TEXT NOT NULL DEFAULT '')"
+                )
+                conn.execute(
+                    "INSERT INTO conversation_summaries VALUES (?, ?, ?)",
+                    ("c1", "Custom  Session  Title", "Preview 1"),
+                )
+                conn.execute(
+                    "INSERT INTO conversation_summaries VALUES (?, ?, ?)",
+                    ("c2", "", "Legacy Preview Title"),
+                )
+                conn.execute(
+                    "INSERT INTO conversation_summaries VALUES (?, ?, ?)",
+                    ("c3", "", ""),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+            titles = read_conversation_summaries_titles(db_path)
+            self.assertEqual(
+                titles,
+                {
+                    "c1": ("Custom Session Title", "Preview 1"),
+                    "c2": ("", "Legacy Preview Title"),
+                },
+            )
 
 
 class TestPricing(unittest.TestCase):
@@ -871,6 +942,127 @@ class TestUsageAggregator(unittest.TestCase):
 
             disk_cache = load_openrouter_cache(data_dir)
             self.assertEqual(disk_cache["models"]["google/gemini-4-neon"]["input"], 5.0)
+
+    def test_top_sessions_use_conversation_names_and_update_on_rename(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app_dir = root / "app"
+            data_dir = root / "data"
+
+            c_pbtxt = "11111111-1111-1111-1111-111111111111"
+            c_db_title = "22222222-2222-2222-2222-222222222222"
+            c_db_prev = "33333333-3333-3333-3333-333333333333"
+            c_fallback = "44444444-4444-4444-4444-444444444444"
+
+            for idx, (cid, prompt, tok) in enumerate(
+                [
+                    (c_pbtxt, "First prompt for pbtxt session", 4000),
+                    (c_db_title, "First prompt for db title session", 3000),
+                    (c_db_prev, "First prompt for db preview session", 2000),
+                    (c_fallback, "First prompt fallback only", 1000),
+                ]
+            ):
+                _write_transcript(
+                    app_dir,
+                    cid,
+                    [
+                        {
+                            "type": "USER_INPUT",
+                            "step_index": 0,
+                            "content": f"<USER_REQUEST>\n{prompt}\n</USER_REQUEST>",
+                        },
+                        {
+                            "type": "PLANNER_RESPONSE",
+                            "step_index": 1,
+                            "created_at": f"2026-12-08T0{idx + 1}:00:00Z",
+                            "model": "gemini-4-neon-high",
+                            "input_tokens": tok,
+                            "cache_read_tokens": 0,
+                            "output_tokens": 100,
+                        },
+                    ],
+                )
+
+            ann_dir = app_dir / "annotations"
+            ann_dir.mkdir(parents=True, exist_ok=True)
+            (ann_dir / f"{c_pbtxt}.pbtxt").write_text(
+                'title:"Annotation Session Name"  last_user_view_time:{seconds:100}',
+                encoding="utf-8",
+            )
+
+            db_path = app_dir / "conversation_summaries.db"
+            conn = sqlite3.connect(str(db_path))
+            try:
+                conn.execute(
+                    "CREATE TABLE conversation_summaries "
+                    "(conversation_id TEXT PRIMARY KEY, title TEXT NOT NULL DEFAULT '', preview TEXT NOT NULL DEFAULT '')"
+                )
+                conn.execute(
+                    "INSERT INTO conversation_summaries VALUES (?, ?, ?)",
+                    (c_pbtxt, "DB Should Lose To Annotation", "Preview"),
+                )
+                conn.execute(
+                    "INSERT INTO conversation_summaries VALUES (?, ?, ?)",
+                    (c_db_title, "DB Title Session Name", "DB Preview Ignored"),
+                )
+                conn.execute(
+                    "INSERT INTO conversation_summaries VALUES (?, ?, ?)",
+                    (c_db_prev, "", "DB Preview Session Name"),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+            agg = DailyUsageAggregator(
+                app_data_dir=app_dir,
+                data_dir=data_dir,
+                openrouter_fetcher=lambda: {},
+            )
+            detail1 = agg.get_day_detail("2026-12-08", tz_name="Asia/Shanghai")
+            titles1 = {s["rootId"]: s["title"] for s in detail1["topSessions"]}
+            self.assertEqual(titles1[c_pbtxt], "Annotation Session Name")
+            self.assertEqual(titles1[c_db_title], "DB Title Session Name")
+            self.assertEqual(titles1[c_db_prev], "DB Preview Session Name")
+            self.assertEqual(titles1[c_fallback], "First prompt fallback only")
+
+            # Delayed title generation / rename without modifying transcript.jsonl
+            (ann_dir / f"{c_fallback}.pbtxt").write_text(
+                'title:"Newly Generated Name"  last_user_view_time:{seconds:200}',
+                encoding="utf-8",
+            )
+            (ann_dir / f"{c_pbtxt}.pbtxt").write_text(
+                'title:"Renamed Session Name"  last_user_view_time:{seconds:201}',
+                encoding="utf-8",
+            )
+
+            # Even within SYNC_THROTTLE_SEC, get_day_detail resolves updated titles immediately
+            detail2 = agg.get_day_detail("2026-12-08", tz_name="Asia/Shanghai")
+            titles2 = {s["rootId"]: s["title"] for s in detail2["topSessions"]}
+            self.assertEqual(titles2[c_fallback], "Newly Generated Name")
+            self.assertEqual(titles2[c_pbtxt], "Renamed Session Name")
+
+            # Forced sync updates the persisted daily-usage-cache.json without re-parsing transcripts
+            sync_res = agg.sync(force=True)
+            self.assertEqual(sync_res["parsedCount"], 0)
+            self.assertTrue(sync_res["changed"])
+
+            # Removing annotations & transcript preserves cached conversation name after archival
+            (ann_dir / f"{c_fallback}.pbtxt").unlink()
+            (
+                app_dir / "brain" / c_fallback / ".system_generated" / "logs" / "transcript.jsonl"
+            ).unlink()
+            agg2 = DailyUsageAggregator(
+                app_data_dir=app_dir,
+                data_dir=data_dir,
+                openrouter_fetcher=lambda: {},
+            )
+            detail3 = agg2.get_day_detail("2026-12-08", tz_name="Asia/Shanghai")
+            titles3 = {s["rootId"]: s["title"] for s in detail3["topSessions"]}
+            self.assertEqual(titles3[c_fallback], "Newly Generated Name")
+
+            for inst in (agg, agg2):
+                if inst._openrouter_thread is not None:
+                    inst._openrouter_thread.join(timeout=2.0)
 
 
 class TestDailyUsageMcpServerStdio(unittest.TestCase):

@@ -30,6 +30,8 @@ from pricing import (
 )
 from protobuf_decoder import (
     get_db_signature,
+    read_annotation_title,
+    read_conversation_summaries_titles,
     read_conversation_sqlite,
     read_step_timestamps,
 )
@@ -150,15 +152,26 @@ def _round4(value: float) -> float:
     return round(value, 4)
 
 
+def _normalize_title(text: str | None) -> str | None:
+    if not isinstance(text, str):
+        return None
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    return cleaned or None
+
+
+def _truncate_title(text: str | None, max_len: int = TITLE_MAX_LEN) -> str | None:
+    cleaned = _normalize_title(text)
+    if not cleaned:
+        return None
+    if len(cleaned) <= max_len:
+        return cleaned
+    return f"{cleaned[: max_len - 1].rstrip()}…"
+
+
 def _extract_title_from_user_input(content: str) -> str | None:
     match = USER_REQUEST_RE.search(content)
     raw = match.group(1) if match else content
-    cleaned = re.sub(r"\s+", " ", raw).strip()
-    if not cleaned:
-        return None
-    if len(cleaned) <= TITLE_MAX_LEN:
-        return cleaned
-    return f"{cleaned[: TITLE_MAX_LEN - 1].rstrip()}…"
+    return _truncate_title(raw)
 
 
 def _is_likely_non_child_dump(content: str) -> bool:
@@ -352,6 +365,8 @@ class DailyUsageAggregator:
         self.data_dir = Path(data_dir) if data_dir is not None else resolve_data_dir()
         self.brain_dir = self.app_data_dir / "brain"
         self.conversations_dir = self.app_data_dir / "conversations"
+        self.summaries_db_path = self.app_data_dir / "conversation_summaries.db"
+        self.annotations_dir = self.app_data_dir / "annotations"
         self.cache_path = self.data_dir / CACHE_FILENAME
         self._openrouter_fetcher = openrouter_fetcher
 
@@ -363,6 +378,9 @@ class DailyUsageAggregator:
         self._conv_version = 0
         self._root_map_version = -1
         self._root_map: dict[str, str] = {}
+        self._summaries_db_sig: str | None = None
+        self._summary_titles: dict[str, tuple[str, str]] = {}
+        self._annotation_title_cache: dict[str, tuple[str, str | None]] = {}
         self._last_sync_mono = 0.0
         self._last_synced_at_iso = ""
         self._last_parsed_count = 0
@@ -526,6 +544,62 @@ class DailyUsageAggregator:
         t = threading.Thread(target=_warmup, name="agy-daily-warmup", daemon=True)
         t.start()
 
+    def _refresh_summary_titles(self) -> None:
+        sig = get_db_signature(self.summaries_db_path)
+        with self._lock:
+            if sig is None:
+                self._summaries_db_sig = None
+                self._summary_titles = {}
+                return
+            if sig == self._summaries_db_sig:
+                return
+        loaded = read_conversation_summaries_titles(self.summaries_db_path)
+        if loaded is not None:
+            with self._lock:
+                self._summary_titles = loaded
+                self._summaries_db_sig = sig
+
+    def _get_annotation_title(self, conv_id: str) -> str | None:
+        pb_path = self.annotations_dir / f"{conv_id}.pbtxt"
+        sig = _file_sig(pb_path)
+        with self._lock:
+            if sig is None:
+                self._annotation_title_cache.pop(conv_id, None)
+                return None
+            cached = self._annotation_title_cache.get(conv_id)
+            if cached is not None and cached[0] == sig:
+                return cached[1]
+        title = read_annotation_title(pb_path)
+        with self._lock:
+            self._annotation_title_cache[conv_id] = (sig, title)
+        return title
+
+    def _get_live_conversation_title(self, conv_id: str) -> str | None:
+        ann_title = _normalize_title(self._get_annotation_title(conv_id))
+        if ann_title:
+            return ann_title
+        with self._lock:
+            pair = self._summary_titles.get(conv_id)
+        if pair:
+            db_title, db_preview = pair
+            norm_title = _normalize_title(db_title)
+            if norm_title:
+                return norm_title
+            trunc_preview = _truncate_title(db_preview)
+            if trunc_preview:
+                return trunc_preview
+        return None
+
+    def _resolve_conversation_title(
+        self,
+        conv_id: str,
+        fallback_title: str | None = None,
+    ) -> str:
+        live = self._get_live_conversation_title(conv_id)
+        if live:
+            return live
+        return _normalize_title(fallback_title) or conv_id[:8]
+
     def _ensure_cache_loaded(self) -> None:
         with self._lock:
             if self._cache_loaded:
@@ -678,7 +752,7 @@ class DailyUsageAggregator:
                 )
 
         buckets = sorted(bucket_map.values(), key=lambda b: (b["slot"], b["model"]))
-        title = parsed_tr["title"] or conv_id[:8]
+        title = self._resolve_conversation_title(conv_id, parsed_tr["title"])
         created_at_ms = earliest_ts_ms if earliest_ts_ms > 0 else fallback_mtime_ms
 
         return {
@@ -714,6 +788,7 @@ class DailyUsageAggregator:
                         ),
                     }
 
+            self._refresh_summary_titles()
             discovered: dict[str, tuple[Path | None, Path | None]] = {}
 
             if self.brain_dir.is_dir():
@@ -805,6 +880,15 @@ class DailyUsageAggregator:
                     )
 
             parsed_count = len(parsed_entries)
+            parsed_cids = {cid for cid, _entry in parsed_entries}
+            existing_live_titles: dict[str, str] = {}
+            for cid in discovered:
+                if cid in parsed_cids:
+                    continue
+                live_title = self._get_live_conversation_title(cid)
+                if live_title:
+                    existing_live_titles[cid] = live_title
+
             cache_snapshot: dict[str, dict[str, Any]] | None = None
 
             with self._lock:
@@ -816,6 +900,12 @@ class DailyUsageAggregator:
                 for cid, entry in parsed_entries:
                     self._conversations[cid] = entry
                     any_changed = True
+
+                for cid, live_title in existing_live_titles.items():
+                    existing = self._conversations.get(cid)
+                    if existing is not None and existing.get("title") != live_title:
+                        existing["title"] = live_title
+                        any_changed = True
 
                 for cid, entry in self._conversations.items():
                     if cid not in discovered and not entry.get("archived"):
@@ -1378,6 +1468,7 @@ class DailyUsageAggregator:
     ) -> dict[str, Any]:
         """Return hourly, per-model, and merged top-root-session breakdown for one day."""
         self.sync(force=False)
+        self._refresh_summary_titles()
         self._ensure_openrouter_pricing(force=False, blocking=False)
         tz, tz_label = _resolve_tz(tz_name)
         if not isinstance(date_str, str) or not DATE_STR_RE.match(date_str.strip()):
@@ -1493,7 +1584,10 @@ class DailyUsageAggregator:
                     sb = {
                         "rootId": root_id,
                         "shortId": root_id[:6],
-                        "title": root_conv.get("title") or root_id[:8],
+                        "title": self._resolve_conversation_title(
+                            root_id,
+                            root_conv.get("title"),
+                        ),
                         "activeConvIds": set(),
                         "modelTokens": {},
                         "inputTokens": 0,

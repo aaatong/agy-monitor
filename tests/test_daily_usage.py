@@ -1031,5 +1031,42 @@ class TestDailyUsageMcpServerStdio(unittest.TestCase):
             self.assertEqual(neon_cat["rates"]["input"], 4.0)
 
 
+class TestDailyUsageAppHtml(unittest.TestCase):
+    def test_chart_click_stability_and_stale_selection_guards(self) -> None:
+        html = (MCP_DIR / "daily_usage_app.html").read_text(encoding="utf-8")
+
+        # CSS prevents accidental text selection while clicking/dragging on the SVG
+        self.assertIn("user-select: none;", html)
+
+        # pointerdown must track press state rather than firing triggerQuietRefresh mid-click
+        pointerdown_idx = html.find("document.addEventListener(\n        'pointerdown'")
+        self.assertNotEqual(pointerdown_idx, -1)
+        pointerdown_block = html[pointerdown_idx : pointerdown_idx + 300]
+        self.assertIn("isPointerDown = true", pointerdown_block)
+        self.assertNotIn("triggerQuietRefresh", pointerdown_block)
+
+        # Deferred quiet-apply & pointer release hooks
+        self.assertIn("function flushPendingQuietApply()", html)
+        self.assertIn("function schedulePointerRelease()", html)
+        self.assertIn("pendingQuietApply", html)
+        self.assertIn("window.addEventListener('pointerup', schedulePointerRelease, true)", html)
+        self.assertIn("window.addEventListener('pointercancel', schedulePointerRelease, true)", html)
+
+        # Selection sequence & out-of-order day detail response guards
+        self.assertIn("function applyBundle(bundle, opts)", html)
+        self.assertIn("preserveSelection", html)
+        self.assertIn("selectionSeq += 1;", html)
+        self.assertIn("const myDaySeq = ++dayDetailRequestSeq;", html)
+        self.assertIn("myDaySeq !== dayDetailRequestSeq || state.selectedDate !== dateStr", html)
+
+        # Full-slot hit rect, cached SVG/legend rendering, scroll preservation, and coordinate fallback
+        self.assertIn('<rect class="bar-hit"', html)
+        self.assertIn("lastChartSvgHtml", html)
+        self.assertIn("lastChartLegendHtml", html)
+        self.assertIn("shouldScrollChartToEnd", html)
+        self.assertIn("function resolveChartDayIdx(e)", html)
+        self.assertIn("const idx = resolveChartDayIdx(e);", html)
+
+
 if __name__ == "__main__":
     unittest.main()

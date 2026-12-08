@@ -750,6 +750,8 @@
     .chart-svg {
       display: block;
       height: 248px;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .bar-col {
@@ -1887,6 +1889,17 @@
       let overviewInflight = 0;
       let lastRefreshAtMs = 0;
       let wasHidden = false;
+      let dayDetailRequestSeq = 0;
+      let selectionSeq = 0;
+      let isPointerDown = false;
+      let pointerReleaseTimer = null;
+      let pendingQuietApply = null;
+      let shouldScrollChartToEnd = true;
+      let lastChartSvgHtml = '';
+      let lastChartViewBox = '';
+      let lastChartWidth = '';
+      let lastChartLegendHtml = '';
+      let lastChartLayout = null;
 
       const el = {
         workspace: document.getElementById('workspace'),
@@ -2037,8 +2050,11 @@
         }
       }
 
-      function applyBundle(bundle) {
+      function applyBundle(bundle, opts) {
         if (!bundle || typeof bundle !== 'object') return;
+        const preserveSelection = Boolean(opts && opts.preserveSelection);
+        const hadSelectedDate = Boolean(state.selectedDate);
+        let rolledOverToday = false;
         const prevToday = state.overview && state.overview.todayDate;
         if (bundle.overview) {
           state.overview = bundle.overview;
@@ -2046,18 +2062,25 @@
           if (!state.selectedDate) {
             state.selectedDate = bundle.overview.defaultSelectedDate || bundle.overview.todayDate || '';
           } else if (
+            !preserveSelection &&
             prevToday &&
             state.selectedDate === prevToday &&
             bundle.overview.todayDate &&
             bundle.overview.todayDate !== prevToday
           ) {
             state.selectedDate = bundle.overview.todayDate;
+            rolledOverToday = true;
           }
         }
         if (bundle.dayDetail) {
-          state.dayDetail = bundle.dayDetail;
-          if (bundle.dayDetail.date) {
-            state.selectedDate = bundle.dayDetail.date;
+          const incomingDate = bundle.dayDetail.date || '';
+          if (!hadSelectedDate) {
+            state.dayDetail = bundle.dayDetail;
+            if (incomingDate) {
+              state.selectedDate = incomingDate;
+            }
+          } else if (!preserveSelection && (!incomingDate || incomingDate === state.selectedDate)) {
+            state.dayDetail = bundle.dayDetail;
           }
         }
         lastRefreshAtMs = Date.now();
@@ -2066,6 +2089,9 @@
           el.workspace.classList.add('is-ready');
         }
         renderAll();
+        if (rolledOverToday && state.selectedDate && (!state.dayDetail || state.dayDetail.date !== state.selectedDate)) {
+          void selectDate(state.selectedDate);
+        }
 
         const ps = bundle.overview && bundle.overview.pricingStatus;
         if (ps && ps.syncing === true) {
@@ -2093,8 +2119,36 @@
         );
       }
 
+      function flushPendingQuietApply() {
+        if (isPointerDown || !pendingQuietApply) return;
+        const pending = pendingQuietApply;
+        pendingQuietApply = null;
+        if (pending.reqSeq !== overviewRequestSeq) return;
+        applyBundle(pending.bundle, {
+          preserveSelection: pending.selSeqAtStart !== selectionSeq,
+        });
+      }
+
+      function schedulePointerRelease() {
+        if (pointerReleaseTimer !== null) {
+          window.clearTimeout(pointerReleaseTimer);
+        }
+        pointerReleaseTimer = window.setTimeout(() => {
+          pointerReleaseTimer = null;
+          isPointerDown = false;
+          flushPendingQuietApply();
+        }, 0);
+      }
+
       async function triggerQuietRefresh(minIntervalMs = 2500) {
-        if (!state.overview || state.busy || overviewInflight > 0 || autoRefreshInflight || !isViewVisible()) {
+        if (
+          isPointerDown ||
+          !state.overview ||
+          state.busy ||
+          overviewInflight > 0 ||
+          autoRefreshInflight ||
+          !isViewVisible()
+        ) {
           return;
         }
         if (Date.now() - lastRefreshAtMs < minIntervalMs) {
@@ -2119,6 +2173,10 @@
         const range = (opts && opts.range) || state.range;
         const selectedDate = (opts && opts.selectedDate !== undefined) ? opts.selectedDate : state.selectedDate;
         const reqSeq = ++overviewRequestSeq;
+        const selSeqAtStart = selectionSeq;
+        if (!quiet) {
+          pendingQuietApply = null;
+        }
         overviewInflight += 1;
         if (showBusy) {
           setBusy(true);
@@ -2137,7 +2195,18 @@
             return;
           }
           if (res && res.structuredContent) {
-            applyBundle(res.structuredContent);
+            if (quiet && isPointerDown) {
+              pendingQuietApply = {
+                bundle: res.structuredContent,
+                selSeqAtStart,
+                reqSeq,
+              };
+            } else {
+              pendingQuietApply = null;
+              applyBundle(res.structuredContent, {
+                preserveSelection: selSeqAtStart !== selectionSeq,
+              });
+            }
           }
         } catch (err) {
           if (!quiet && reqSeq === overviewRequestSeq) {
@@ -2153,6 +2222,8 @@
 
       async function selectDate(dateStr) {
         if (!dateStr) return;
+        selectionSeq += 1;
+        const myDaySeq = ++dayDetailRequestSeq;
         state.selectedDate = dateStr;
         renderChart();
         updateDayNavButtons();
@@ -2161,12 +2232,17 @@
             date: dateStr,
             timeZone: state.hostTimeZone || undefined,
           });
+          if (myDaySeq !== dayDetailRequestSeq || state.selectedDate !== dateStr) {
+            return;
+          }
           if (res && res.structuredContent) {
             state.dayDetail = res.structuredContent;
             renderDrillDown();
           }
         } catch (err) {
-          showError(err instanceof Error ? err.message : String(err));
+          if (myDaySeq === dayDetailRequestSeq) {
+            showError(err instanceof Error ? err.message : String(err));
+          }
         }
       }
 
@@ -2413,7 +2489,7 @@
           ? '<button type="button" class="legend-reset-hint" data-action="clear-pin">显示全部</button>'
           : '';
 
-        el.chartLegend.innerHTML = seriesList
+        const nextLegendHtml = seriesList
           .map(
             (s) => `
             <button type="button" class="legend-chip tabular ${state.pinnedSeries === s.seriesIdx ? 'is-pinned' : ''}" data-series="${s.seriesIdx}" aria-pressed="${state.pinnedSeries === s.seriesIdx ? 'true' : 'false'}">
@@ -2424,8 +2500,18 @@
           )
           .join('') + resetBtnHtml;
 
+        const legendChanged = nextLegendHtml !== lastChartLegendHtml;
+        if (legendChanged) {
+          el.chartLegend.innerHTML = nextLegendHtml;
+          lastChartLegendHtml = nextLegendHtml;
+        }
+
         if (daily.length === 0) {
           el.chartSvg.innerHTML = '';
+          lastChartSvgHtml = '';
+          lastChartViewBox = '';
+          lastChartWidth = '';
+          lastChartLayout = null;
           return;
         }
 
@@ -2568,6 +2654,7 @@
 
           barParts.push(`
             <g class="bar-col ${isSelected ? 'selected' : ''}" data-idx="${idx}">
+              <rect class="bar-hit" x="${slotX.toFixed(1)}" y="${padTop - 4}" width="${slotW.toFixed(1)}" height="${(height - (padTop - 4)).toFixed(1)}" fill="transparent" />
               <rect class="bar-band" x="${hitX.toFixed(1)}" y="${padTop - 4}" width="${hitW.toFixed(1)}" height="${plotHeight + 4}" rx="6" />
               ${selectedIndicator}
               ${stackHtml}
@@ -2576,15 +2663,46 @@
           `);
         });
 
-        el.chartSvg.setAttribute('viewBox', `0 0 ${naturalWidth} ${height}`);
-        el.chartSvg.style.width = naturalWidth + 'px';
-        el.chartSvg.innerHTML = `${defsParts.length ? `<defs>${defsParts.join('')}</defs>` : ''}${gridParts.join('')}${barParts.join('')}${avgOverlayHtml}`;
+        const nextViewBox = `0 0 ${naturalWidth} ${height}`;
+        const nextWidth = naturalWidth + 'px';
+        const nextSvgHtml = `${defsParts.length ? `<defs>${defsParts.join('')}</defs>` : ''}${gridParts.join('')}${barParts.join('')}${avgOverlayHtml}`;
 
-        syncSeriesHighlight(null);
+        lastChartLayout = {
+          naturalWidth,
+          height,
+          padLeft,
+          padTop,
+          plotWidth,
+          slotW,
+          count: daily.length,
+        };
 
-        if (naturalWidth > containerWidth) {
+        const svgChanged =
+          nextSvgHtml !== lastChartSvgHtml ||
+          nextViewBox !== lastChartViewBox ||
+          nextWidth !== lastChartWidth;
+
+        if (nextViewBox !== lastChartViewBox) {
+          el.chartSvg.setAttribute('viewBox', nextViewBox);
+          lastChartViewBox = nextViewBox;
+        }
+        if (nextWidth !== lastChartWidth) {
+          el.chartSvg.style.width = nextWidth;
+          lastChartWidth = nextWidth;
+        }
+        if (nextSvgHtml !== lastChartSvgHtml) {
+          el.chartSvg.innerHTML = nextSvgHtml;
+          lastChartSvgHtml = nextSvgHtml;
+        }
+
+        if (svgChanged || legendChanged) {
+          syncSeriesHighlight(null);
+        }
+
+        if (naturalWidth > containerWidth && shouldScrollChartToEnd) {
           el.chartScroll.scrollLeft = el.chartScroll.scrollWidth;
         }
+        shouldScrollChartToEnd = false;
       }
 
       function positionTooltip(clientX, clientY) {
@@ -3120,6 +3238,7 @@
         if (!r || r === state.range) return;
         state.range = r;
         state.pinnedSeries = null;
+        shouldScrollChartToEnd = true;
         document.querySelectorAll('#range-group button').forEach((b) => {
           b.classList.toggle('active', b.getAttribute('data-range') === r);
         });
@@ -3166,6 +3285,7 @@
 
       el.jumpTodayBtn.addEventListener('click', () => {
         if (state.overview && state.overview.todayDate) {
+          shouldScrollChartToEnd = true;
           void selectDate(state.overview.todayDate);
         }
       });
@@ -3186,25 +3306,44 @@
         }
       });
 
+      function resolveChartDayIdx(e) {
+        const col = e.target && typeof e.target.closest === 'function' ? e.target.closest('.bar-col') : null;
+        if (col) {
+          const idx = Number(col.getAttribute('data-idx'));
+          if (Number.isInteger(idx)) return idx;
+        }
+        if (!lastChartLayout || lastChartLayout.count <= 0) return -1;
+        const rect = el.chartSvg.getBoundingClientRect();
+        if (!rect.width || !rect.height) return -1;
+        const svgX = ((e.clientX - rect.left) / rect.width) * lastChartLayout.naturalWidth;
+        const svgY = ((e.clientY - rect.top) / rect.height) * lastChartLayout.height;
+        if (
+          svgX < lastChartLayout.padLeft ||
+          svgX >= lastChartLayout.padLeft + lastChartLayout.plotWidth ||
+          svgY < lastChartLayout.padTop - 4 ||
+          svgY > lastChartLayout.height
+        ) {
+          return -1;
+        }
+        const idx = Math.floor((svgX - lastChartLayout.padLeft) / lastChartLayout.slotW);
+        return idx >= 0 && idx < lastChartLayout.count ? idx : -1;
+      }
+
       // Main chart pointer interactions
       el.chartSvg.addEventListener('mousemove', (e) => {
-        const col = e.target.closest('.bar-col');
-        if (!col) {
+        const idx = resolveChartDayIdx(e);
+        if (idx < 0) {
           hideTooltip();
           return;
         }
-        const idx = Number(col.getAttribute('data-idx'));
-        if (Number.isInteger(idx)) {
-          showChartTooltip(idx, e.clientX, e.clientY);
-        }
+        showChartTooltip(idx, e.clientX, e.clientY);
       });
 
       el.chartSvg.addEventListener('mouseleave', hideTooltip);
 
       el.chartSvg.addEventListener('click', (e) => {
-        const col = e.target.closest('.bar-col');
-        if (!col) return;
-        const idx = Number(col.getAttribute('data-idx'));
+        const idx = resolveChartDayIdx(e);
+        if (idx < 0) return;
         const day = state.overview && state.overview.daily && state.overview.daily[idx];
         if (day) {
           void selectDate(day.date);
@@ -3295,6 +3434,7 @@
         showError('');
         el.syncOpenrouterBtn.disabled = true;
         el.syncOpenrouterBtn.textContent = '同步中...';
+        const selSeqAtStart = selectionSeq;
         try {
           const res = await callServerTool('sync_openrouter_pricing', {
             range: state.range,
@@ -3304,7 +3444,8 @@
           const sc = res && res.structuredContent;
           if (sc) {
             overviewRequestSeq += 1;
-            applyBundle(sc);
+            pendingQuietApply = null;
+            applyBundle(sc, { preserveSelection: selSeqAtStart !== selectionSeq });
             if (sc.syncResult && !sc.syncResult.ok && sc.syncResult.error) {
               showError('OpenRouter 同步失败：' + sc.syncResult.error);
             }
@@ -3330,6 +3471,7 @@
         btn.disabled = true;
         const prevText = btn.textContent;
         btn.textContent = action === 'save-price' ? '保存中...' : '恢复中...';
+        const selSeqAtStart = selectionSeq;
         try {
           if (action === 'reset-price') {
             const res = await callServerTool('save_model_pricing', {
@@ -3341,7 +3483,8 @@
             });
             if (res && res.structuredContent) {
               overviewRequestSeq += 1;
-              applyBundle(res.structuredContent);
+              pendingQuietApply = null;
+              applyBundle(res.structuredContent, { preserveSelection: selSeqAtStart !== selectionSeq });
             }
           } else if (action === 'save-price') {
             const getNum = (field) => {
@@ -3369,7 +3512,8 @@
             });
             if (res && res.structuredContent) {
               overviewRequestSeq += 1;
-              applyBundle(res.structuredContent);
+              pendingQuietApply = null;
+              applyBundle(res.structuredContent, { preserveSelection: selSeqAtStart !== selectionSeq });
             }
           }
         } catch (err) {
@@ -3428,14 +3572,39 @@
         }
       });
 
-      document.addEventListener('pointerdown', (e) => {
-        if (e.target && typeof e.target.closest === 'function' && e.target.closest('#range-group, #refresh-btn')) {
-          return;
+      document.addEventListener(
+        'pointerdown',
+        () => {
+          if (pointerReleaseTimer !== null) {
+            window.clearTimeout(pointerReleaseTimer);
+            pointerReleaseTimer = null;
+          }
+          isPointerDown = true;
+        },
+        true
+      );
+
+      window.addEventListener('pointerup', schedulePointerRelease, true);
+      window.addEventListener('pointercancel', schedulePointerRelease, true);
+      window.addEventListener('blur', () => {
+        if (pointerReleaseTimer !== null) {
+          window.clearTimeout(pointerReleaseTimer);
+          pointerReleaseTimer = null;
         }
-        if (isViewVisible()) {
-          void triggerQuietRefresh(2000);
-        }
+        isPointerDown = false;
+        flushPendingQuietApply();
       });
+
+      document.addEventListener(
+        'pointermove',
+        (e) => {
+          if (isPointerDown && e.buttons === 0) {
+            isPointerDown = false;
+            flushPendingQuietApply();
+          }
+        },
+        { passive: true }
+      );
 
       if (typeof IntersectionObserver !== 'undefined') {
         let wasIntersecting = isViewVisible();
